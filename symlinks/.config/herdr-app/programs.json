@@ -8,7 +8,10 @@
     "zcode": {
       "name": "ZCode",
       "icon": "my-icons/zcode.png",
-      "tint": false
+      "tint": false,
+      "match": [
+        "zcode-cli"
+      ]
     }
   }
 }
