@@ -62,7 +62,7 @@ confirms in this session.
 
 - One handoff folder per task, holding `brief.md`. Brief checklist:
   [references/brief.md](references/brief.md).
-- Worker models: luna (fast, max effort), MiniMax, Haiku, GLM, or others as
+- Worker models: luna (fast, max effort), MiniMax, Haiku, agy (Gemini), or others as
   available.
 - No cap on workers. Close each one (`hc kill`) as soon as its result is taken,
   and periodically list and close finished terminals.
