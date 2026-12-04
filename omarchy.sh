@@ -472,6 +472,7 @@ run_utm_setup() {
 
 install_packages
 link_dotfiles
+bash "$script_dir/scripts/herdr_setup_keys.sh" --if-initialized
 configure_claude_statusline
 configure_bash
 configure_bash_extras

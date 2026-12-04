@@ -59,6 +59,7 @@ if (( brew_was_on_path == 0 )); then
 fi
 
 "$brew_bin" bundle install "--file=$brewfile" --no-upgrade
+bash "$script_dir/scripts/herdr_setup_keys.sh" --if-initialized
 /usr/bin/printf 'macos bootstrap: running notification installer: %s\n' \
   "$notification_installer"
 "$notification_installer"

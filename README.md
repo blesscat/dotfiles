@@ -343,8 +343,8 @@ OrbStack VM mount.
 ### Herdr customizations
 
 The repository tracks only the Herdr files that were customized. Herdr still
-owns the rest of `~/.config/herdr-app`, including the shipped mods, layouts,
-icons, `keys.json` and `settings.json`. The tracked files are linked through
+owns the rest of `~/.config/herdr-app`, including the shipped mods and layouts,
+icons, `keys.json` and `settings.json`. These custom files are linked through
 `bootstrap.json`:
 
 - `mods/usage-limits/`: the bottom usage bar. It is adapted from
@@ -352,6 +352,26 @@ icons, `keys.json` and `settings.json`. The tracked files are linked through
 - `layouts/main-usage-limits.json`: the layout that mounts the usage bar.
 - `programs.json` and `my-icons/`: custom program names and icons, such as
   MiniMax for `mcode`.
+
+#### Shared desktop shortcuts
+
+macOS and Omarchy use the same bindings from
+`symlinks/.config/herdr-app/keys.shared.json`. Both bootstraps apply them
+when Herdr has been opened at least once. For a fresh Herdr installation or after
+changing the shared bindings, open Herdr Desktop and run:
+
+```sh
+~/.cider/scripts/herdr_setup_keys.sh
+```
+
+The script merges the shared bindings into the local `keys.json`, backs up the
+previous file when it changes, and installs missing Whistle and Copy Mode mods.
+Select `main-usage-limits-whistle` or `main-whistle` in Herdr's **Switch layout**
+command to enable Whistle. Use `Ctrl+Shift+Space` for Whistle and
+`Ctrl+Space`, then `[`, for Copy Mode.
+
+If macOS switches input languages on `Ctrl+Space`, change that shortcut under
+**System Settings → Keyboard → Keyboard Shortcuts → Input Sources**.
 
 Herdr writes `gpui-kit.d.ts` and `jsconfig.json` into each mod folder. They are
 ignored here.
