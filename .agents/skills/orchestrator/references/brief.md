@@ -22,10 +22,11 @@ Each task gets its own handoff folder with a `brief.md` that covers:
 - **Report back:** the exact command, for example
   `hc send <lead> "<2-4 sentence summary> Report: <path>"`.
 
-Launch the worker with the folder in its task:
+Launch the worker under the current dispatcher and include the brief path.
+A manager uses its own terminal ID for its workers.
 
 ```sh
-hc run --bg --outlive-parent --name <prefix>-<task> --cwd <worktree> \
-  --label herdr.space=<space> <template> \
+hc run --bg --keep --outlive-parent --parent "$HC_TERMINAL_ID" \
+  --name <prefix>-<task> --cwd <worktree> <template> \
   "Read <folder>/brief.md and do the task exactly. Report to <lead> with hc send."
 ```

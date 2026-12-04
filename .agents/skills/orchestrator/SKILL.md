@@ -1,6 +1,10 @@
 ---
 name: orchestrator
-description: Act as a project's hub or orchestrator ("orc"): dispatch every task to herdr worker or supervisor terminals, verify their results, gate environment writes, grant merge slots and merge, and report to the owner. Load it when you are the coordinating session that dispatches workers, grants merge slots and reports to the owner; not when you are a worker. Also load the project's own orchestrator skill if it has one.
+description: >-
+  Coordinate a project as its orchestrator or supervisor through Herdr.
+  Use when dispatching workers, verifying results, gating environment writes,
+  coordinating merge slots, or reporting status to the owner. Also load the
+  project-specific orchestrator skill when available.
 ---
 
 # Orchestrator
@@ -38,15 +42,28 @@ confirms in this session.
 
 ## 3. herdr
 
-- **Check the environment first:** `command -v hc`, `hc ls`, and that your
-  terminal has a `herdr.space` label (`hc get $HC_TERMINAL_ID --json`). If
-  herdr is missing, stop and ask the owner what to use instead.
-- **Commands:**
-  - `hc run --bg --outlive-parent --name <name> --cwd <worktree> --label herdr.space=<space> <template> "<task>"`
+- **Check the environment first.** Run `command -v hc`, `hc ls`, and
+  `hc get "$HC_TERMINAL_ID" --json` to verify your own live terminal. A manager
+  can have no `herdr.space`. If you need the project space, follow `parent`
+  to the nearest ancestor with that label. If hc or your terminal is missing,
+  stop and ask the owner what to use.
+- **Top-level orchestrator.** Use its own tab in the project space so the
+  worker tree has a visible root.
+- **Managers (supervisors) and workers.** Launch as children of the terminal
+  doing the dispatch. A manager passes its own terminal ID when it launches
+  workers. Keep the parent link and use core `--keep` and `--outlive-parent`.
+  Omit `herdr.space` and `herdr.tab` and leave the child without a pane so
+  it appears under its parent in grouped Agents. Use an independent tab
+  when the owner asks for one. Before closing a supervisor, check that its
+  workers were started with `--outlive-parent`.
+- **Commands.**
+  - `hc run --bg --keep --outlive-parent --parent "$HC_TERMINAL_ID" --name <name> --cwd <worktree> <template> "<task>"`
   - `hc send <t> "<text>"`, `hc read <t>`, `hc kill <t>`, `hc ls`, `hc get <t>`,
     `hc wait <t>`.
-- Always pass `--outlive-parent`. Before closing a supervisor, check that its
-  workers were started with it.
+- **Verify the launch.** Check the child's `parent`, `keep: true`, and absence
+  of independent layout labels with `hc get <child> --json`. Use `hc keep <child>`
+  to enable recovery on an existing nested child. Herdr App's **Keep** places it
+  in a pane. **Park** removes placement and also clears core keep.
 - Never put a token in `hc run` or `hc send` text: herdr stores it. Resolve
   tokens inside the worker's shell.
 - Slash commands go through `hc keys` (for example `hc keys <t> / f a s t`, then
