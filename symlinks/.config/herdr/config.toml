@@ -82,6 +82,10 @@ sidebar_width = 40
 # Distinct glyphs per state instead of same-shaped colored dots
 status_indicators = "symbols"
 
+# Group agents under collapsible workspace headers.
+agent_panel_sort = "spaces"
+agent_panel_space_headers = true
+
 # tmux drew single-line dividers between adjacent panes and no outer frame
 pane_gaps = false
 pane_outer_borders = false
@@ -106,11 +110,9 @@ tab_bar_right = [{ type = "zoom" }, { type = "hostname" }]
 # and it resolves on the server so remote sessions name the remote host.
 window_title = "{hostname}: {workspace}"
 
-# Agents panel: a blank row between agents, the state spelled out, the
-# workspace in bold, and what the agent is doing on its second line
+# Agents panel: status icon, workspace (or worker name), and tab when shown.
 [ui.sidebar.agents]
-row_gap = 1
+row_gap = 0
 rows = [
-  ["state_icon", "state_text", "machine", { token = "workspace", bold = true }, "tab"],
-  ["agent", "terminal_title_stripped"],
+  ["state_icon", { token = "workspace", bold = true }, "tab"],
 ]
