@@ -14,6 +14,8 @@ auto_switch = false
 # for dark text on the accent - same colors as status-left's "#[fg=black,bg=blue]"
 panel_bg = "reset"
 surface_dim = "black"
+# Space headers and worker connectors use this secondary text color.
+overlay0 = "#A6B5DD"
 
 [terminal]
 # Matches -c "#{pane_current_path}" on every split, window, and session
