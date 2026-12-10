@@ -17,9 +17,10 @@ share a file, distinguish their hunks and necessary context; pause only if
 ownership cannot be separated safely.
 
 Complete the agreed plan and relevant checks before dispatching reviewers. When
-the change alters product behaviour, an external contract or a data rule, edit
-the affected requirement(s) in `openspec/specs/<capability>/spec.md` in place
-(Requirement + Scenario, short). Run `openspec validate --specs` when a spec
+the change alters product behaviour, an external contract or a data rule, or
+makes an existing requirement in `openspec/specs/` untrue (whatever the PR type),
+edit the affected requirement(s) in `openspec/specs/<capability>/spec.md` in
+place (Requirement + Scenario, short). Run `openspec validate --specs` when a spec
 changed. Repair recoverable failures within the approved intent. Do not waive
 specified behavior or mark partial work complete to reach review.
 
@@ -46,7 +47,8 @@ when supported. Both receive the same current packet and round number.
 Do not substitute a self-review or a single reviewer.
 
 - Reviewer A checks the agreed intent and the spec requirements. A behaviour,
-  contract or data-rule change without the matching spec edit is a finding, and
+  contract or data-rule change, or any change that makes an existing requirement
+  in `openspec/specs/` untrue, without the matching spec edit is a finding, and
   so is any new change folder.
 - Reviewer B checks implementation behavior, integration, regressions, and tests.
 

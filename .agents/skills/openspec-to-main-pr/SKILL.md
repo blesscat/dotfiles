@@ -120,15 +120,17 @@ reuse the established branch and worktree after checking identity and scope.
 `openspec/specs/` is the ledger of current rules. Read the affected
 `openspec/specs/<capability>/spec.md` before implementing.
 
-- When the change alters product behaviour, an external contract or a data
-  rule, edit the affected requirement(s) in place in the same PR. Keep the
-  Requirement + Scenario format and keep the text short.
+- A PR that changes product behaviour, an external contract or a data rule, or
+  any PR that makes an existing requirement in `openspec/specs/` untrue (whatever
+  its type), edits the affected requirement(s) in
+  `openspec/specs/<capability>/spec.md` in the same PR. Keep the Requirement +
+  Scenario format and keep the text short.
 - When a spec changed, `openspec validate --specs` must pass.
 - The why goes in the PR body.
 - Do not create a change folder, or proposal, design, tasks or delta files. Do
   not sync or archive. Leave existing change folders as they are.
-- Other PRs (CI, tools, infrastructure fixes, Figma parity, process documents)
-  do not touch OpenSpec.
+- PRs that change none of these (most CI, tools, infrastructure fixes, Figma
+  parity and process documents) do not touch OpenSpec.
 
 ## Publish
 

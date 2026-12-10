@@ -91,15 +91,17 @@ confirms in this session.
 
 ## 5. PR flow by change type
 
-- **Behaviour, external-contract and data-rule changes:** the
+- **A PR that changes product behaviour, an external contract or a data rule,
+  or any PR that makes an existing requirement untrue** (whatever its type): the
   `openspec-to-main-pr-with-follow-up` flow when the project uses OpenSpec. The
-  PR edits the affected requirements in `openspec/specs/` directly, keeps new or
-  edited requirements short, with the why in the PR body. No change folders,
-  sync or archive. Owner decisions behind already-merged PRs are recorded as
-  spec edits.
-- **Every other PR** (CI, tools, infrastructure fixes, process documents): skip
-  OpenSpec; draft → exact-head Code and Security Review → slot.
-- **Pure design-parity changes:** skip OpenSpec; draft → reviews → slot.
+  PR edits the affected requirement(s) in `openspec/specs/<capability>/spec.md`
+  in the same PR. It keeps the Requirement + Scenario format so
+  `openspec validate --specs` passes, keeps new or edited requirements short, and
+  puts the why in the PR body. No change folders, sync or archive. Owner
+  decisions behind already-merged PRs are recorded as spec edits.
+- **PRs that change none of these** (most CI, tools, infrastructure fixes,
+  Figma parity, process documents): skip OpenSpec; draft → exact-head Code and
+  Security Review → slot.
 - **Large or security-sensitive PRs:** a local dual review by two workers on
   different models (any two). The brief lets the worker start exactly those two
   reviewer terminals and close them; the lead triages the findings and records
