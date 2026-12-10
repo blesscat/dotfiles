@@ -86,20 +86,19 @@ confirms in this session.
 - Each worker gets its own plain git worktree.
 - **Worktree cleanup:** after a PR merges or a task is abandoned, the worker or
   its supervisor removes its git worktree and the merged local branch. The hub
-  does it when it closes an orphaned worker. Local OpenSpec archives don't need
-  to be kept.
+  does it when it closes an orphaned worker.
 - If the project keeps a worker evaluation file, log one row per finished task.
 
 ## 5. PR flow by change type
 
-- **Behaviour, contract, infrastructure and process changes:** the full
-  `openspec-to-main-pr-with-follow-up` flow when the project uses OpenSpec.
-  "Process" here means process enforced by code, CI or infrastructure
-  (workflows, scripts, gates). Record owner decisions behind already-merged
-  PRs as retroactive specs.
-- **Process documents only** (skills, `AGENTS.md` process rules, hub and
-  worker procedures): skip OpenSpec; draft → exact-head Code and Security
-  Review → slot.
+- **Behaviour, external-contract and data-rule changes:** the
+  `openspec-to-main-pr-with-follow-up` flow when the project uses OpenSpec. The
+  PR edits the affected requirements in `openspec/specs/` directly, keeps new or
+  edited requirements short, with the why in the PR body. No change folders,
+  sync or archive. Owner decisions behind already-merged PRs are recorded as
+  spec edits.
+- **Every other PR** (CI, tools, infrastructure fixes, process documents): skip
+  OpenSpec; draft → exact-head Code and Security Review → slot.
 - **Pure design-parity changes:** skip OpenSpec; draft → reviews → slot.
 - **Large or security-sensitive PRs:** a local dual review by two workers on
   different models (any two). The brief lets the worker start exactly those two
@@ -157,8 +156,9 @@ flow, including production: [references/environment-writes.md](references/enviro
 
 ## 9. OpenSpec (when the project uses it)
 
-- Archives stay local-only; never force-add them.
-- Behaviour PRs tick their own tasks.
+- `openspec/specs/` is the ledger of current rules.
+- No new change folders, sync or archive. Existing change folders stay until
+  their own work ends.
 
 ## 10. Trackers (Linear and others)
 

@@ -11,8 +11,8 @@ For a request to create a PR without review follow-up, use
 `$openspec-to-main-pr` on its own.
 
 1. Run `$openspec-to-main-pr` to completion and capture its PR URL or number.
-   It creates a draft PR after its OpenSpec, implementation, dual
-   review, spec sync, archive, and publishing phases; the PR stays a draft
+   It creates a draft PR after its implementation (with any spec edit), dual
+   review and publishing phases; the PR stays a draft
    until follow-up marks it ready.
 2. After PR creation succeeds, run `$pr-review-follow-up` for that exact PR and
    continue until its completion conditions pass for the latest pushed head,

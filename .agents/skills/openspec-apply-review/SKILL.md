@@ -1,50 +1,53 @@
 ---
 name: openspec-apply-review
-description: Apply an OpenSpec change, then verify it with exactly two independent reviewers per round, for at most five rounds.
+description: Implement an agreed change, including any spec edit it needs, then verify it with exactly two independent reviewers per round, for at most five rounds.
 ---
 
 # OpenSpec Apply Review
 
-Own apply and independent review only. Do not sync, archive, commit, push, or
-create a PR. A passing result hands control back to the caller; the caller
-continues to sync only when that next phase is authorized.
+Own implementation and independent review only. Do not commit, push, or create
+a PR. A passing result hands control back to the caller.
 
 ## Apply and establish scope
 
-Record initial worktree status and the existing diff before using
-`$openspec-apply-change`. Preserve pre-existing work. Determine review scope
-from the task's actual changes, not a blanket exclusion of every initially dirty
-file. When changes share a file, distinguish their hunks and necessary context;
-pause only if ownership cannot be separated safely.
+Record initial worktree status and the existing diff before implementing.
+Preserve pre-existing work. Determine review scope from the task's actual
+changes, not a blanket exclusion of every initially dirty file. When changes
+share a file, distinguish their hunks and necessary context; pause only if
+ownership cannot be separated safely.
 
-Complete pending tasks and relevant checks before dispatching reviewers.
-Repair recoverable failures within the approved intent. Do not waive specified
-behavior or mark partial work complete to reach review.
+Complete the agreed plan and relevant checks before dispatching reviewers. When
+the change alters product behaviour, an external contract or a data rule, edit
+the affected requirement(s) in `openspec/specs/<capability>/spec.md` in place
+(Requirement + Scenario, short). Run `openspec validate --specs` when a spec
+changed. Repair recoverable failures within the approved intent. Do not waive
+specified behavior or mark partial work complete to reach review.
 
 ## Review packet
 
-After apply, obtain `openspec instructions apply --change "<name>" --json`
-using the same selected root and `--store <id>` when applicable. Read its
-contextFiles and capture:
+Build the packet from:
 
-- change, planning root/store, schema, apply state, and task progress;
-- concrete context paths and acceptance criteria;
+- the agreed plan and acceptance criteria;
+- the affected `openspec/specs/` files;
 - baseline, current diff, included changes, and excluded pre-existing changes;
 - validation commands and results;
 - the code-readability-guardrails and testing-guardrails rules, loaded from
   the active installation.
 
-For later rounds, refresh CLI state and the current diff. Reuse context already
-read only when it remains unchanged; reread changed or newly relevant artifacts.
-Give each fresh reviewer enough current context to judge the result independently.
+For later rounds, refresh the current diff and validation results. Reuse context
+already read only when it remains unchanged; reread changed or newly relevant
+files. Give each fresh reviewer enough current context to judge the result
+independently.
 
 ## Exactly two reviewers
 
-Dispatch exactly two independent, read-only subagents per round, in parallel
+Dispatch exactly two independent, read-only reviewers per round, in parallel
 when supported. Both receive the same current packet and round number.
 Do not substitute a self-review or a single reviewer.
 
-- Reviewer A checks OpenSpec requirements, scenarios, design, and task compliance.
+- Reviewer A checks the agreed intent and the spec requirements. A behaviour,
+  contract or data-rule change without the matching spec edit is a finding, and
+  so is any new change folder.
 - Reviewer B checks implementation behavior, integration, regressions, and tests.
 
 Both reviewers check changed code and tests against the
@@ -55,7 +58,7 @@ not personal style preferences.
 Both may inspect directly required dependencies to understand changed behavior.
 Keep actionable findings within this change; exclude unrelated cleanup,
 speculative improvements, and personal style preferences. Reviewers must not
-edit, stage, commit, install, publish, sync, archive, or trigger external actions.
+edit, stage, commit, install, publish, or trigger external actions.
 
 Use P0 (blocker), P1 (high), P2 (medium), or P3 (low) in both reports.
 Require each report to include a verdict, P0–P3 findings with file:line evidence
@@ -80,12 +83,12 @@ five rounds; round 5 must pass, and no round 6 may start.
 
 The gate passes only when both current reports contain no valid in-scope P0 or
 P1 findings. Report P2/P3 findings as residual risk.
-Missing subagent capability, incomplete reports, unresolved material ambiguity,
+Missing reviewer capability, incomplete reports, unresolved material ambiguity,
 or a failing fifth round blocks handoff.
 
 ## Handoff
 
 Report completed tasks, reviewed scope and exclusions, both final verdicts,
 round count, accepted/dismissed findings, verification results, and residual risk.
-On failure, report the unresolved condition without claiming readiness for sync,
-archive, or publication.
+On failure, report the unresolved condition without claiming readiness for
+publication.

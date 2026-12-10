@@ -1,14 +1,15 @@
 ---
 name: openspec-to-main-pr
-description: Complete an explicitly requested OpenSpec-to-PR workflow, from an agreed plan through implementation, dual review, spec sync, archive, and a draft PR on main.
+description: Complete an explicitly requested OpenSpec-to-PR workflow, from an agreed plan through implementation with any needed spec edit, dual review, and a draft PR on main.
 ---
 
 # OpenSpec to Main PR
 
 Finish the authorized delivery workflow in this order:
-`$openspec-propose` → `$openspec-apply-review` → `$openspec-sync-specs` →
-`$openspec-archive-change` → commit, push, and draft PR on `main`.
-Never merge, push directly to main, or resolve PR reviews as part of this skill.
+`$openspec-apply-review` (implement, edit specs when needed, two reviewers) →
+`openspec validate --specs` (when a spec changed) → commit, push, and draft PR
+on `main`. Never merge, push directly to main, or resolve PR reviews as part of
+this skill.
 
 ## Scope and continuation
 
@@ -17,7 +18,7 @@ restart exploration when they are sufficient. If the user is still brainstorming
 stay in exploration until the intended outcome is clear.
 
 The explicit end-to-end request authorizes continuation between these phases.
-A planning skill's standalone handoff ends that phase, not the overall task.
+A phase skill's standalone handoff ends that phase, not the overall task.
 Within this orchestration, carry the user's existing authorization into the next
 phase without requesting a new message. This does not bypass CLI blocked states,
 validation, filesystem permissions, or a newly required product decision.
@@ -114,41 +115,25 @@ After implementation starts, this run's uncommitted changes are expected.
 Do not create another worktree merely because those changes exist. When resuming,
 reuse the established branch and worktree after checking identity and scope.
 
-## OpenSpec phases
+## Specs
 
-Require the openspec CLI and the four named phase skills above, including
-subagent support for the dual-review gate. Resolve skills from the active
-installation. Do not substitute self-review or a single reviewer.
+`openspec/specs/` is the ledger of current rules. Read the affected
+`openspec/specs/<capability>/spec.md` before implementing.
 
-Keep the selected change and planning root stable. For a named store, discover
-its id with `openspec store list --json` and retain `--store <id>` on applicable
-commands. Use CLI-returned schema, artifact paths, and context instead of assuming
-repository-local paths.
-
-1. **Proposal:** Inspect existing changes and reuse a matching change rather than
-   duplicating it. Apply project context and schema rules through the proposal
-   skill. Verify all prerequisites for apply are satisfied.
-2. **Apply and review:** Use `$openspec-apply-review`. Require completed tasks,
-   relevant verification, and a passing pair of independent read-only reviewers.
-   Preserve its exactly-two-reviewers and maximum-five-rounds contract.
-3. **Sync:** Invoke `$openspec-sync-specs` explicitly. Preserve requirements and
-   scenarios outside the selected delta. Require successful
-   `openspec validate --specs` with the selected-root flags. A confirmed absence
-   of delta specs is a successful no-op.
-4. **Archive:** Invoke `$openspec-archive-change` only after sync succeeds.
-   Verify every delta is reflected in main specs and take the already-synced
-   archive path. If differences remain, return to the separate sync phase.
-   Do not replace that phase with inline archive sync. Preserve .openspec.yaml,
-   verify the dated archive exists and the active change is gone, and do not
-   overwrite an existing archive.
-
-Let phase skills own their detailed command and artifact procedures. Reuse
-unchanged context and validation evidence; refresh it when state or inputs change.
+- When the change alters product behaviour, an external contract or a data
+  rule, edit the affected requirement(s) in place in the same PR. Keep the
+  Requirement + Scenario format and keep the text short.
+- When a spec changed, `openspec validate --specs` must pass.
+- The why goes in the PR body.
+- Do not create a change folder, or proposal, design, tasks or delta files. Do
+  not sync or archive. Leave existing change folders as they are.
+- Other PRs (CI, tools, infrastructure fixes, Figma parity, process documents)
+  do not touch OpenSpec.
 
 ## Publish
 
 Verify the current checkout and selected non-main branch remain in use. Inspect
-the complete publishable diff, including untracked files, synchronized specs,
+the complete publishable diff, including untracked files, edited specs,
 and any pre-existing commits on the branch. This run's unstaged changes are
 eligible for staging; unrelated changes remain excluded. If pre-existing
 commits or a PR on the branch would publish unrelated work, pause for a scope
@@ -175,7 +160,7 @@ capability cannot publish an equivalent result.
   inside that repository with its own ignore rules before publishing. Never
   force-add ignored paths
   (`git add -f` or `--force`) or bypass ignore rules through a connector.
-  Ignored archives remain local; publishing them requires a separate explicit
+  Ignored paths stay local; publishing them requires a separate explicit
   decision from the user to change ignore policy.
 - Stage only attributable, non-ignored task changes. If unrelated lockfiles
   are already staged, commit only the explicit task paths (for example,
@@ -187,8 +172,9 @@ capability cannot publish an equivalent result.
 - Complete required repository checks. Rerun affected checks when subsequent
   edits invalidate earlier results; otherwise reuse the recorded results.
 - Push the feature branch with tracking. Create a draft PR (`gh pr create --draft`)
-  against `main`, describing the final behavior, OpenSpec change, review outcome,
-  verification, and material residual risk. When the change relies on work in
+  against `main`, describing the final behavior, the why, the spec requirements
+  edited (or that none were needed), review outcome, verification, and material
+  residual risk. When the change relies on work in
   another pull request, list each one under a `Depends on` heading with what it
   supplies and the required merge order.
 - Verify the pushed head, PR URL, source branch, base, and confirm the PR this
@@ -198,11 +184,12 @@ capability cannot publish an equivalent result.
 
 ## Completion
 
-Report the change, sync/archive status and location, local-only ignored artifacts,
-both reviewer verdicts and rounds used, validation results, branch, commit, and PR
-URL with its draft/ready state. A PR this skill created is a draft, to be marked
-ready only after the Code and Security Reviews its latest head needs have
-passed and a merge slot is granted, as `$pr-review-follow-up` defines. All
-publishable work from this task must be committed and pushed.
+Report the change, the spec requirements edited (or that none were needed),
+local-only ignored artifacts, both reviewer verdicts and rounds used, validation
+results, branch, commit, and PR URL with its draft/ready state. A PR this skill
+created is a draft, to be marked ready only after the Code and Security Reviews
+its latest head needs have passed and a merge slot is granted, as
+`$pr-review-follow-up` defines. All publishable work from this task must be
+committed and pushed.
 If blocked, identify the last completed phase and the concrete prerequisite to
 resume; do not report a partial run as complete.

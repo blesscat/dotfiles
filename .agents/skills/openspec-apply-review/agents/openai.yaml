@@ -1,4 +1,4 @@
 interface:
   display_name: "OpenSpec Apply Review"
-  short_description: "Apply, two-agent review, five-round gate"
-  default_prompt: "Use $openspec-apply-review to apply an OpenSpec change and pass its two-subagent compliance gate."
+  short_description: "Implement, two-reviewer gate, five-round limit"
+  default_prompt: "Use $openspec-apply-review to implement an agreed change and pass its two-reviewer gate."
