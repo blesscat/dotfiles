@@ -207,26 +207,6 @@
       "size": {
         "px": 30
       }
-    },
-    {
-      "id": "b90c6c5edc2c116d628519f8e9d372712",
-      "type": "block",
-      "content": {
-        "mod": "whistle"
-      },
-      "size": {
-        "px": 0
-      }
-    },
-    {
-      "id": "b68f90d65647d825b393e4f08331f6d30",
-      "type": "block",
-      "content": {
-        "mod": "whistle-ui"
-      },
-      "size": {
-        "px": 22
-      }
     }
   ],
   "background": "canvas",

@@ -365,9 +365,7 @@ changing the shared bindings, open Herdr Desktop and run:
 ```
 
 The script merges the shared bindings into the local `keys.json`, backs up the
-previous file when it changes, and installs missing Whistle and Copy Mode mods.
-Select `main-usage-limits-whistle` or `main-whistle` in Herdr's **Switch layout**
-command to enable Whistle. Use `Ctrl+Shift+Space` for Whistle and
+previous file when it changes, and installs Copy Mode if needed. Use
 `Ctrl+Space`, then `[`, for Copy Mode.
 
 If macOS switches input languages on `Ctrl+Space`, change that shortcut under

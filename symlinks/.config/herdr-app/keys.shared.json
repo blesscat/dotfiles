@@ -23,10 +23,6 @@
     "alt-down": "space.next",
     "alt-up": "space.prev",
     "ctrl-shift-l": "layout.switch",
-    "alt-a": "whistle.focus:agents",
-    "alt-s": "whistle.focus:spaces",
-    "alt-,": "whistle-ui.settings",
-    "ctrl-shift-space": "whistle.switch-mode",
     "ctrl-space ?": "app.help",
     "ctrl-space w": "mod.open:picker",
     "ctrl-space b": "layout.toggle:sidebar",
@@ -89,8 +85,5 @@
   "terminal": {
     "ctrl-space [": "mod.open:copy-mode",
     "ctrl-space ctrl-space": "send:\u0000"
-  },
-  "mod:whistle": {
-    "ctrl-shift-space": "whistle.mode:type"
   }
 }
