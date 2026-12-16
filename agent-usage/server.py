@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Agent usage page: how much quota Claude, Codex, ZCode, MiniMax and Antigravity have left.
+"""Agent usage page: how much quota Claude, Codex, MiniMax and Antigravity have left.
 
 Serves a phone-friendly page at / and the same data as JSON at /api/usage.
 
@@ -9,16 +9,14 @@ Data sources:
   Codex        `codex app-server` (account/rateLimits/read, the same read Codex's /usage does), every
                5 minutes, including the usage limit resets; the last "rate_limits" event in
                ~/.codex/sessions/**/rollout-*.jsonl when that is newer or the app server cannot be used
-  ZCode        Z.ai quota API, polled with the key ZCode is signed in with (decrypted in memory by
-               zcode-usage.cjs via the system keyring), or ZAI_API_KEY from ~/.config/agent-usage/keys.
-               Also the unused Quota Reset Cards, read with ZCode's login
   MiniMax      MiniMax coding plan API, polled with mcode's signed-in OAuth token while it is still
-               valid (never refreshed here), or MINIMAX_API_KEY from the same keys file
+               valid (never refreshed here), or MINIMAX_API_KEY from ~/.config/agent-usage/keys
   Antigravity  ~/.cache/over9k/usage/antigravity.json
-               written by ~/.config/herdr-usage/antigravity-capture.py
+               written by ~/.config/herdr-usage/antigravity-capture.py; only the Gemini windows are
+               shown
 
-POST /api/reset uses one Codex usage limit reset or one ZCode reset card, when the page asks
-(after the viewer confirms). It cannot be undone. See handle_reset for the request checks.
+POST /api/reset uses one Codex usage limit reset, when the page asks (after the viewer confirms).
+It cannot be undone. See handle_reset for the request checks.
 
 Runs on Linux and macOS with Python 3.8 or newer and only the standard library.
 install.sh sets it up as a systemd user service (Linux) or a launchd agent (macOS).
@@ -28,8 +26,6 @@ Settings (environment, all optional; install.sh writes them into the service whe
                     devices on your tailnet can open the page (waits for Tailscale to come up);
                     127.0.0.1 when Tailscale is not installed.
   AGENT_USAGE_PORT  default 8790
-  AGENT_USAGE_NODE  node for zcode-usage.cjs. Default: the newest nvm node, then Homebrew's,
-                    then node on PATH (services start with a bare PATH, so nvm's is not on it).
   AGENT_USAGE_CODEX codex for the app server. Default: codex on PATH, then ~/.local/bin/codex,
                     then Homebrew's.
 """
@@ -58,8 +54,6 @@ CLAUDE_DIR = CACHE_DIR / 'claude'
 CODEX_SESSIONS = HOME / '.codex/sessions'
 ANTIGRAVITY_FILE = HOME / '.cache/over9k/usage/antigravity.json'
 KEYS_FILE = HOME / '.config/agent-usage/keys'
-ZCODE_HELPER = Path(__file__).with_name('zcode-usage.cjs')
-NODE_FALLBACKS = [Path('/opt/homebrew/bin/node'), Path('/usr/local/bin/node')]
 CODEX_FALLBACKS = [HOME / '.local/bin/codex', Path('/opt/homebrew/bin/codex'), Path('/usr/local/bin/codex')]
 CODEX_TIMEOUT = 45           # seconds for one short-lived `codex app-server` run
 TAILSCALE_FALLBACKS = [Path('/Applications/Tailscale.app/Contents/MacOS/Tailscale'),   # macOS app
@@ -78,8 +72,8 @@ HTTP_TIMEOUT = 15
 
 CLAUDE_LABELS = {'five_hour': '5 小時', 'seven_day': '7 天', 'seven_day_opus': '7 天（Opus）',
                  'seven_day_sonnet': '7 天（Sonnet）'}
-ANTIGRAVITY_LABELS = {'gemini-5h': 'Gemini 5 小時', 'gemini-weekly': 'Gemini 每週',
-                      '3p-5h': '第三方模型 5 小時', '3p-weekly': '第三方模型 每週'}
+# Omit third-party model windows (3p-5h and 3p-weekly) from the phone page.
+ANTIGRAVITY_LABELS = {'gemini-5h': 'Gemini 5 小時', 'gemini-weekly': 'Gemini 每週'}
 
 
 def number(value):
@@ -435,7 +429,7 @@ def iso_to_epoch(value):
         return None
 
 
-# ---- API-backed providers (ZCode / MiniMax) ---------------------------------
+# ---- API-backed providers (MiniMax) -----------------------------------------
 
 class ProviderError(Exception):
     """A failure whose message is safe to show on the page (never contains a key)."""
@@ -483,135 +477,6 @@ def get_json(url, headers):
     if not isinstance(payload, dict):
         raise ProviderError('回應格式看不懂')
     return payload
-
-
-def zai_label(kind, unit, count):
-    if kind == 'TIME_LIMIT':
-        return 'MCP 工具（每月）' if unit == 5 else 'MCP 工具'
-    if unit == 3:
-        return f'{int(count or 5)} 小時'
-    if unit == 6:
-        return '每週' if count in (None, 1) else f'{int(count)} 週'
-    if unit == 5:
-        return '每月'
-    return kind
-
-
-def zai_order(kind, unit):
-    return {3: 0, 6: 1, 5: 2}.get(unit, 3) + (10 if kind == 'TIME_LIMIT' else 0)
-
-
-def node_version(path):
-    """(24, 14, 0) for ~/.nvm/versions/node/v24.14.0/bin/node."""
-    try:
-        return tuple(int(part) for part in path.parent.parent.name.lstrip('v').split('.'))
-    except ValueError:
-        return ()
-
-
-def find_node():
-    configured = os.environ.get('AGENT_USAGE_NODE')
-    if configured:
-        return configured
-    candidates = sorted(HOME.glob('.nvm/versions/node/v*/bin/node'), key=node_version, reverse=True)
-    for candidate in candidates + NODE_FALLBACKS:
-        if os.access(candidate, os.X_OK):
-            return str(candidate)
-    return shutil.which('node')
-
-
-def zcode_helper(*args):
-    """Run zcode-usage.cjs, which decrypts ZCode's own secrets in memory and prints only the result."""
-    node = find_node()
-    if not node:
-        raise ProviderError('找不到 node')
-    try:
-        done = subprocess.run([str(node), str(ZCODE_HELPER), *args], capture_output=True, text=True, timeout=60)
-    except subprocess.TimeoutExpired:
-        raise ProviderError('查詢逾時') from None
-    try:
-        result = json.loads(done.stdout.strip().splitlines()[-1])
-    except (IndexError, ValueError):
-        raise ProviderError('查詢程式沒有回應') from None
-    if not result.get('ok'):
-        raise ProviderError(str(result.get('error') or '查詢失敗')[:120])
-    return result
-
-
-RESET_CARD_KINDS = (('week', 'WEEK', '每週'), ('five_hour', 'FIVE_HOUR', '5 小時'))
-
-
-def zcode_reset_cards():
-    """Expiry times (epoch seconds) of the unused Quota Reset Cards, as {'week': [...], 'five_hour': [...]},
-    or None when ZCode is not signed in to a personal Z.ai plan."""
-    found = zcode_helper('resets').get('resets')
-    if not isinstance(found, dict):
-        return None
-    cards = {}
-    for kind, _type, _label in RESET_CARD_KINDS:
-        expiries = found.get(kind) if isinstance(found.get(kind), list) else []
-        cards[kind] = sorted(value / 1000 for value in map(number, expiries) if value)
-    return cards
-
-
-def use_zcode_reset(kind, key):
-    zcode_helper('use', kind, key)   # raises ProviderError with Z.ai's reason when it is refused
-    return True, '已重置，ZCode 的額度補滿了'
-
-
-def fetch_zai(keys):
-    """Z.ai coding plan quota; same endpoint and fields the ZCode client uses.
-
-    Uses ZAI_API_KEY from the keys file when set, otherwise the key ZCode itself is signed in with.
-    """
-    key = keys.get('ZAI_API_KEY')
-    if key:
-        base = keys.get('ZAI_BASE_URL', 'https://api.z.ai').rstrip('/')
-        payload = get_json(f'{base}/api/monitor/usage/quota/limit', {'Authorization': f'Bearer {key}'})
-    else:
-        payload = zcode_helper()['payload']
-    if not isinstance(payload, dict):
-        raise ProviderError('回應格式看不懂')
-    if payload.get('success') is False or payload.get('code') not in (None, 0, 200):
-        raise ProviderError(str(payload.get('msg') or payload.get('message') or f'錯誤 {payload.get("code")}')[:120])
-    data = payload.get('data') if isinstance(payload.get('data'), dict) else {}
-    windows = []
-    for limit in data.get('limits') or []:
-        if not isinstance(limit, dict) or not isinstance(limit.get('type'), str):
-            continue
-        used = number(limit.get('percentage'))
-        if used is None:
-            continue
-        unit, count = number(limit.get('unit')), number(limit.get('number'))
-        reset_ms = number(limit.get('nextResetTime'))
-        windows.append({'label': zai_label(limit['type'], unit, count), 'remaining': 100.0 - used,
-                        'resets_at': reset_ms / 1000 if reset_ms else None, 'unlimited': False,
-                        'order': zai_order(limit['type'], unit)})
-    if not windows:
-        raise ProviderError('回應裡沒有額度資料')
-    windows.sort(key=lambda w: w.pop('order'))
-    level = data.get('level')
-    try:
-        reset_cards, reset_cards_error = zcode_reset_cards(), None
-    except ProviderError as failure:
-        reset_cards, reset_cards_error = None, str(failure)
-    return {'plan': level.strip() if isinstance(level, str) and level.strip() else None, 'windows': windows,
-            'reset_cards': reset_cards, 'reset_cards_error': reset_cards_error}
-
-
-def reset_cards_view(ok, now):
-    """The reset card section of the ZCode card on the page, or None when there is nothing to show."""
-    if ok.get('reset_cards_error'):
-        return {'title': '重置卡', 'items': [], 'error': ok['reset_cards_error']}
-    cards = ok.get('reset_cards')
-    if not isinstance(cards, dict):
-        return None
-    items = []
-    for kind, reset_type, label in RESET_CARD_KINDS:
-        left = [at for at in cards.get(kind) or [] if at > now]
-        items.append({'agent': 'zcode', 'kind': reset_type, 'label': label, 'count': len(left),
-                      'expires_at': left[0] if left else None})
-    return {'title': '重置卡', 'items': items, 'error': None}
 
 
 MINIMAX_SKIP = re.compile(r'video|image|speech|music|hailuo|audio', re.I)
@@ -708,7 +573,6 @@ def fetch_minimax(keys):
 # (cache name, card title, note shown when the provider is not set up, fetch function).
 # A fetch function returns None when it is not set up, and raises ProviderError when it fails.
 PROVIDERS = [
-    ('zai', 'ZCode', '還沒設定', fetch_zai),
     ('minimax', 'MiniMax', '還沒設定：在這台機器登入 mcode（或在 ~/.config/agent-usage/keys 填 MINIMAX_API_KEY）', fetch_minimax),
 ]
 
@@ -804,9 +668,6 @@ class Poller(threading.Thread):
                     agent['plan'], agent['at'] = ok.get('plan'), ok.get('at')
                     agent['windows'] = [window(w['label'], w['remaining'], w.get('resets_at'), now,
                                                w.get('unlimited', False)) for w in ok.get('windows', [])]
-                    resets = reset_cards_view(ok, now)
-                    if resets:
-                        agent['resets'] = resets
                 if not entry['has_key']:
                     agent['note'] = hint
                 elif entry['error']:
@@ -862,8 +723,6 @@ RESET_BODY_LIMIT = 4096
 # (agent, kind) the page may ask for -> function(key) returning (ok, message)
 RESET_ACTIONS = {
     ('codex', 'FULL'): use_codex_reset,
-    ('zcode', 'WEEK'): lambda key: use_zcode_reset('WEEK', key),
-    ('zcode', 'FIVE_HOUR'): lambda key: use_zcode_reset('FIVE_HOUR', key),
 }
 
 

@@ -1,9 +1,8 @@
 # Agent usage page
 
-A small page that shows how much quota is left for Claude Code, Codex, ZCode,
-MiniMax (mcode) and Antigravity, so a phone can check it. It runs on Linux and
-macOS with Python 3.8+ and only the standard library; the ZCode helper needs
-Node 18+.
+A small page that shows how much quota is left for Claude Code, Codex,
+MiniMax (mcode) and Antigravity (Gemini only) on a phone. It runs on Linux and
+macOS with Python 3.8+ and only the standard library.
 
 ## Install
 
@@ -28,7 +27,6 @@ settings given while running the script are written into them:
 | --- | --- |
 | `AGENT_USAGE_HOST` | This machine's Tailscale IPv4 address, so only your tailnet can open the page. It waits for Tailscale to come up. Without Tailscale installed: `127.0.0.1`. |
 | `AGENT_USAGE_PORT` | `8790` |
-| `AGENT_USAGE_NODE` | The newest nvm node, then Homebrew's, then `node` on `PATH` |
 | `AGENT_USAGE_CODEX` | `codex` on `PATH`, then `~/.local/bin/codex`, then Homebrew's |
 | `AGENT_USAGE_PYTHON` | Linux: `/usr/bin/python3`. macOS: Homebrew's `python3`, then `/usr/bin/python3` |
 
@@ -57,24 +55,19 @@ machine's most recent view.
 | --- | --- |
 | Claude Code | `~/.cache/agent-usage/claude/<session>.json`, written by `symlinks/.claude/statusline.sh`. Point Claude Code's `statusLine` at a status line script with that block. |
 | Codex | `codex app-server` (`account/rateLimits/read`, what Codex's `/usage` reads), every 5 minutes, including the usage limit resets. Codex keeps handling its own login. Falls back to the last `rate_limits` event in `~/.codex/sessions/**/rollout-*.jsonl` when that is newer or the app server cannot be used. |
-| ZCode | Z.ai quota API, every 5 minutes. `zcode-usage.cjs` decrypts the key ZCode is signed in with, in memory only, through the system keyring. If the keyring cannot be read, it uses opencode's Z.ai key. |
-| ZCode reset cards | The unused Quota Reset Cards (weekly and 5-hour) and when they expire, every 5 minutes, read with ZCode's login. Personal plans only. |
 | MiniMax | MiniMax coding plan API, every 5 minutes, with mcode's login token while it is valid (about two hours after mcode last ran). The token is never refreshed here. |
-| Antigravity | `~/.cache/over9k/usage/antigravity.json`, written by the Antigravity CLI status line capture. |
+| Antigravity | `~/.cache/over9k/usage/antigravity.json`, written by the Antigravity CLI status line capture. Only the Gemini 5-hour and weekly windows are shown; the third-party model windows (`3p-5h`, `3p-weekly`) are left out. |
 
-`~/.config/agent-usage/keys` (mode 600) can hold `ZAI_API_KEY` and
-`MINIMAX_API_KEY` to use instead of the signed-in credentials. The install
-script creates it with both left blank. Keys never go in this repository.
+`~/.config/agent-usage/keys` (mode 600) can hold `MINIMAX_API_KEY` to use
+instead of mcode's login. The install script creates it with the key left
+blank. Keys never go in this repository.
 
 ## Resets
 
-The Codex and ZCode cards list the resets left, with a "使用" button for each
-kind that has one. The button asks for confirmation, then the server spends one:
-
-- Codex: `account/rateLimitResetCredit/consume` through `codex app-server`. If
-  nothing needs resetting, Codex answers `nothingToReset` and nothing is used.
-- ZCode: `zcode-usage.cjs use WEEK|FIVE_HOUR`, the request ZCode's own reset
-  button sends. A weekly card also refills the 5-hour quota.
+The Codex card lists the resets left, with a "使用" button when there is one.
+The button asks for confirmation, then the server spends one through
+`account/rateLimitResetCredit/consume` on `codex app-server`. If nothing needs
+resetting, Codex answers `nothingToReset` and nothing is used.
 
 A spent reset cannot be undone. Each press carries an idempotency key, so a
 retry after a dropped connection does not spend a second one.
@@ -92,15 +85,12 @@ usage limit, and Claude Code offers it there itself. The page does not show it.
 
 ## macOS notes
 
-- The first ZCode read may ask whether `node` can use the "ZCode Credential
-  Encryption" Keychain item. Allow it. If you deny it, the opencode key is used.
 - If the macOS firewall is on, allow incoming connections for the Python that
   runs the server.
 
 ## Files
 
 - `server.py`: the HTTP server and data readers. It serves only a fixed list of files.
-- `zcode-usage.cjs`: the ZCode quota and reset card helper; it can also use a card.
 - `index.html`, `manifest.webmanifest`, `sw.js`, `icons/`: the page and its PWA files.
   `icons/make-icons.py` redraws the icons.
 - `install.sh`: installs the service.

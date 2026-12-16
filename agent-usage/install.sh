@@ -7,7 +7,7 @@
 #   ./install.sh uninstall   stop and remove the service; keeps ~/.config/agent-usage and the caches
 #
 # Optional settings, written into the service when set while running this script:
-#   AGENT_USAGE_HOST, AGENT_USAGE_PORT, AGENT_USAGE_NODE, AGENT_USAGE_CODEX   (see server.py)
+#   AGENT_USAGE_HOST, AGENT_USAGE_PORT, AGENT_USAGE_CODEX   (see server.py)
 #   AGENT_USAGE_PYTHON                                      python to run the server with
 # Example: AGENT_USAGE_PORT=8791 ./install.sh
 set -euo pipefail
@@ -21,7 +21,7 @@ readonly unit_file="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user/$unit_name"
 readonly label=local.cider.agent-usage
 readonly plist="$HOME/Library/LaunchAgents/$label.plist"
 readonly log_file="$HOME/Library/Logs/agent-usage.log"
-readonly setting_names="AGENT_USAGE_HOST AGENT_USAGE_PORT AGENT_USAGE_NODE AGENT_USAGE_CODEX"
+readonly setting_names="AGENT_USAGE_HOST AGENT_USAGE_PORT AGENT_USAGE_CODEX"
 # Paths and settings are written into the unit / plist as they are, so keep them to plain characters.
 readonly safe_value='^[A-Za-z0-9._/@+:-]+$'
 readonly safe_path='^[A-Za-z0-9._/@+ -]+$'
@@ -65,8 +65,6 @@ create_keys_file() {
     cat > "$keys_file" <<'EOF'
 # API keys for the agent usage page (~/.cider/agent-usage). Only you can read this file (600).
 # Save after filling them in; the page updates within 10 seconds, no service restart needed.
-# ZCode: optional. Leave blank to use the key ZCode is already signed in with (decrypted via the system keyring)
-ZAI_API_KEY=
 # MiniMax: optional. Leave blank to use the token from mcode's login (only while it is still valid, never refreshed)
 MINIMAX_API_KEY=
 EOF
@@ -82,7 +80,7 @@ install_systemd() {
   {
     echo "# Written by $module_dir/install.sh; change that and run it again instead of editing this."
     echo "[Unit]"
-    echo "Description=Agent usage page (remaining quota of Claude, Codex, ZCode, MiniMax and Antigravity)"
+    echo "Description=Agent usage page (remaining quota of Claude, Codex, MiniMax and Antigravity)"
     echo
     echo "[Service]"
     echo "ExecStart=\"$python\" -I \"$server\""

@@ -79,7 +79,7 @@
     <div id="status">載入中…</div>
   </header>
   <div id="agents"></div>
-  <footer>每 30 秒自動更新 · Claude / Antigravity 來自這台機器上最近一次使用時的紀錄，Codex / ZCode / MiniMax 每 5 分鐘向官方查一次 · 按「使用」會先確認，用掉的重置不能撤銷</footer>
+  <footer>每 30 秒自動更新 · Claude / Antigravity 來自這台機器上最近一次使用時的紀錄，Codex / MiniMax 每 5 分鐘向官方查一次 · 按「使用」會先確認，用掉的重置不能撤銷</footer>
 </main>
 <script>
 const REFRESH_MS = 30000;
@@ -122,12 +122,7 @@ const resetState = {};   // 'agent:kind' -> { busy, message, ok, key }
 
 const RESET_CONFIRM = {
   'codex:FULL': '要用掉 1 次 Codex 重置嗎？\nCodex 目前的額度會補滿。用掉後不能撤銷。',
-  'zcode:WEEK': '要用掉 1 張 ZCode 每週重置卡嗎？\n每週和 5 小時的額度都會補滿，下次重置時間從現在重新算。用掉後不能撤銷。',
-  'zcode:FIVE_HOUR': '要用掉 1 張 ZCode 5 小時重置卡嗎？\n5 小時的額度會補滿，下次重置時間從現在重新算。用掉後不能撤銷。',
 };
-
-// ZCode calls them reset cards (張); Codex counts resets (次).
-const unit = item => item.agent === 'zcode' ? '張' : '次';
 
 function newKey() {
   // crypto.randomUUID needs HTTPS; getRandomValues also works over plain http.
@@ -139,7 +134,7 @@ async function useReset(item) {
   const id = `${item.agent}:${item.kind}`;
   const state = resetState[id] || (resetState[id] = {});
   if (state.busy) return;
-  const expiry = item.expires_at ? `\n目前有 ${item.count} ${unit(item)}，最早 ${new Date(item.expires_at * 1000).toLocaleDateString('zh-TW')} 到期。` : '';
+  const expiry = item.expires_at ? `\n目前有 ${item.count} 次，最早 ${new Date(item.expires_at * 1000).toLocaleDateString('zh-TW')} 到期。` : '';
   if (!confirm((RESET_CONFIRM[id] || '要用掉 1 次重置嗎？') + expiry)) return;
   // Keep the key until the server answers, so a retry after a dropped connection uses nothing more.
   state.key = state.key || newKey();
@@ -180,7 +175,7 @@ function renderResets(resets, now) {
     const state = resetState[id] || {};
     const row = el('div', 'cards-item');
     const info = el('div', 'cards-info');
-    info.append(el('span', 'label', item.label), el('span', item.count ? 'cards-count' : 'cards-count none', `${item.count} ${unit(item)}`));
+    info.append(el('span', 'label', item.label), el('span', item.count ? 'cards-count' : 'cards-count none', `${item.count} 次`));
     if (item.expires_at) {
       const when = new Date(item.expires_at * 1000).toLocaleDateString('zh-TW', { month: 'numeric', day: 'numeric' });
       info.append(el('span', 'cards-expiry', `${item.count > 1 ? '最早 ' : ''}${when} 到期`));

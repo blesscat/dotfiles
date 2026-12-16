@@ -392,7 +392,7 @@ on a new machine, point its `statusLine` command at that script:
 ### Agent usage page
 
 `agent-usage/` is a small page that shows the remaining quota of Claude Code,
-Codex, ZCode, MiniMax and Antigravity, for checking from a phone over
+Codex, MiniMax and Antigravity, for checking from a phone over
 Tailscale. It runs as a systemd user service on Linux and a launchd agent on
 macOS:
 

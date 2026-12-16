@@ -1,7 +1,7 @@
 {
   "name": "Agent 剩餘用量",
   "short_name": "Agent 用量",
-  "description": "Claude、Codex、ZCode、MiniMax、Antigravity 的剩餘額度",
+  "description": "Claude、Codex、MiniMax、Antigravity 的剩餘額度",
   "lang": "zh-Hant",
   "id": "/",
   "start_url": "/",
