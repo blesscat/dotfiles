@@ -34,6 +34,7 @@ readonly -a packages=(
   rime-bopomofo
   rime-terra-pinyin
   herdr-app
+  maplemono-nf-cn-basic
 )
 
 # AUR packages.
@@ -63,6 +64,8 @@ readonly -a links=(
   ".config/tridactyl/tridactylrc|$HOME/.config/tridactyl/tridactylrc"
   # Overrides Omarchy's template: tighter Fcitx5 candidate rows.
   ".config/omarchy/themed/fcitx5-theme.conf.tpl|$HOME/.config/omarchy/themed/fcitx5-theme.conf.tpl"
+  # Mac-like Traditional Chinese fontconfig (MiSans TC ahead of Noto Sans CJK TC).
+  ".config/fontconfig/conf.d/60-misans-tc.conf|$HOME/.config/fontconfig/conf.d/60-misans-tc.conf"
   # Personal Hyprland bindings (Alt+Shift+H/L switch Zen spaces).
   ".config/hypr/bindings.lua|$HOME/.config/hypr/bindings.lua"
   # Chromium with a local CDP port so Claude Code can drive the browser.
@@ -490,9 +493,96 @@ run_vm_setup() {
   fi
 }
 
+# Download MiSans TC TTF fonts from Xiaomi's official CDN if not yet installed.
+# Uses parallel 1MB HTTP range chunks because hyperos.mi.com drops long single streams.
+install_misans_tc() {
+  local font_dir="$HOME/.local/share/fonts/MiSansTC"
+  log 'Ensuring MiSans TC font is installed'
+  if [[ -f "$font_dir/MisansTC-Demibold.ttf" ]]; then
+    printf '  ok      %s\n' "$font_dir"
+    return
+  fi
+  if (( skip_packages )); then
+    printf '  skip    %s (--skip-packages)\n' "$font_dir"
+    return
+  fi
+
+  local tmpdir
+  tmpdir="$(mktemp -d)"
+  if python3 - "$tmpdir/MiSans_TC.zip" <<'PYEOF'
+import sys, urllib.request, concurrent.futures
+
+url = "https://hyperos.mi.com/font-download/MiSans_TC.zip"
+out = sys.argv[1]
+chunk = 1024 * 1024
+
+req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0", "Range": "bytes=0-0"})
+with urllib.request.urlopen(req, timeout=20) as r:
+    total = int(r.headers["Content-Range"].split("/")[-1])
+
+ranges = [(i, min(i + chunk - 1, total - 1)) for i in range(0, total, chunk)]
+with open(out, "wb") as f:
+    f.truncate(total)
+
+def fetch(item):
+    idx, (start, end) = item
+    for attempt in range(6):
+        try:
+            r = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0", "Range": f"bytes={start}-{end}"})
+            with urllib.request.urlopen(r, timeout=30) as resp:
+                data = resp.read()
+                if len(data) == (end - start + 1):
+                    return start, data
+        except Exception:
+            if attempt == 5:
+                raise
+    raise RuntimeError(f"Failed chunk {idx}")
+
+with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
+    futs = [ex.submit(fetch, (i, rng)) for i, rng in enumerate(ranges)]
+    with open(out, "r+b") as f:
+        for fut in concurrent.futures.as_completed(futs):
+            start, data = fut.result()
+            f.seek(start)
+            f.write(data)
+PYEOF
+  then
+    mkdir -p "$font_dir"
+    unzip -j -o -q "$tmpdir/MiSans_TC.zip" 'MiSans TC/ttf/*.ttf' -x '__MACOSX/*' -d "$font_dir"
+    fc-cache -f
+    printf '  installed %s\n' "$font_dir"
+  else
+    warn 'failed to download MiSans TC; rerun later'
+  fi
+  rm -rf "$tmpdir"
+}
+
+configure_herdr_font() {
+  local settings="$HOME/.config/herdr-app/settings.json"
+  local desired='Maple Mono NF CN'
+  local current tmp
+
+  log 'Configuring Herdr terminal font'
+  mkdir -p "$(dirname "$settings")"
+  [[ -s "$settings" ]] || printf '{}\n' > "$settings"
+
+  current="$(jq -r '.font // empty' "$settings")"
+  if [[ "$current" == "$desired" ]]; then
+    printf '  ok      %s\n' "$settings"
+    return
+  fi
+
+  tmp="$(mktemp)"
+  jq --arg font "$desired" '.font = $font' "$settings" > "$tmp"
+  mv "$tmp" "$settings"
+  printf '  updated %s\n' "$settings"
+}
+
 install_packages
 link_dotfiles
+install_misans_tc
 bash "$script_dir/scripts/herdr_setup_keys.sh" --if-initialized
+configure_herdr_font
 configure_claude_statusline
 configure_bash
 configure_bash_extras
