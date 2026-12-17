@@ -283,10 +283,18 @@ safe to rerun:
        `"/media/VMPal/VMPal Tools/install.sh"` when VMPal Tools are not yet
        installed.
      - Backs up any saved `~/.local/state/omarchy/monitors/settings` override
-       and adds a marked `hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 2 })`
+       and adds a marked `hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1.6 })`
        block to `~/.config/hypr/monitors.lua`, so VMPal Tools'
        `keep_hyprland_display` follows VMPal's window size and aspect ratio
        instead of staying stuck on `4096x2160`.
+     - Adds a marked `hl.config({ input = { natural_scroll = true } })` block to
+       `~/.config/hypr/input.lua` (VMPal forwards both the Mac trackpad and
+       mouse through a single virtual pointer device, so
+       `touchpad.natural_scroll` does not apply).
+     - Sets `foot`'s font size to `14` in `~/.config/foot/foot.ini` and
+       Fcitx5's candidate/menu font to `Sans 16` in
+       `~/.config/fcitx5/conf/classicui.conf` (restarting Fcitx5 when changed)
+       so terminal text and the IME popup stay readable at `scale = 1.6`.
      - Ensures `spice-vdagent`, `vmpal-tools.service`, and
        `vmpal-tools.py --session` are active for clipboard sync and dynamic
        display resizing.
