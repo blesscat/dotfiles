@@ -1,7 +1,16 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Claude Code status line:
-# dir | branch | model | ctx N% | 5h N% (↻HH:MM) · 7d N% (↻Ddd HH:MM)
-# Uses macOS (BSD) `date -r <epoch>`; falls back to GNU `date -d @<epoch>`.
+#   project | git branch | model | ctx N% | 5h N% (↻HH:MM) · 7d N% (↻Ddd HH:MM)
+#
+# Segments are joined by a dim " | ". A segment whose data is missing is omitted
+# (no dangling separator, no "null", no errors).
+#   project : main repo name (worktrees show the repo, not the worktree dir) - bold blue
+#   branch  : current git branch - magenta
+#   model   : model display_name
+#   ctx     : context_window.used_percentage
+#   5h / 7d : REMAINING rate limit (100 - used_percentage) with reset time
+# Segments project..ctx follow /home/blesscat/.claude/statusline-command.sh.
+# Input: status line JSON on stdin.
 
 input=$(cat)
 
@@ -15,61 +24,84 @@ input=$(cat)
   fi
 } 2>/dev/null
 
-j() { printf '%s' "$input" | jq -r "$1" 2>/dev/null; }
+# ---- Segment data (project / branch / model / ctx) --------------------------
+cwd=$(printf '%s' "$input" | jq -r '.workspace.current_dir // .cwd // ""' 2>/dev/null)
+model=$(printf '%s' "$input" | jq -r '.model.display_name // ""' 2>/dev/null)
+ctx=$(printf '%s' "$input" | jq -r '.context_window.used_percentage // empty' 2>/dev/null)
 
-fmt_time() { # $1 = epoch, $2 = format
-  date -r "$1" "+$2" 2>/dev/null || date -d "@$1" "+$2" 2>/dev/null
-}
+cwd_real="${cwd/#\~/$HOME}"
+branch=$(git --no-optional-locks -C "$cwd_real" rev-parse --abbrev-ref HEAD 2>/dev/null)
 
-cwd=$(j '.workspace.current_dir // .cwd // empty')
-model=$(j '.model.display_name // empty')
-ctx=$(j '.context_window.used_percentage // empty')
-h5=$(j '.rate_limits.five_hour.used_percentage // empty')
-h5r=$(j '.rate_limits.five_hour.resets_at // empty')
-d7=$(j '.rate_limits.seven_day.used_percentage // empty')
-d7r=$(j '.rate_limits.seven_day.resets_at // empty')
-
-B=$'\e[38;5;111m'; M=$'\e[38;5;183m'; D=$'\e[90m'; R0=$'\e[0m'
-GRN=$'\e[38;5;114m'; YEL=$'\e[38;5;221m'; RED=$'\e[38;5;211m'
-left() { # $1 = used% -> colored remaining%
-  local r=$(( 100 - $(printf '%.0f' "$1") )); local c=$GRN
-  [ "$r" -le 50 ] && c=$YEL; [ "$r" -le 20 ] && c=$RED
-  printf '%s%s%%%s' "$c" "$r" "$R0"
-}
-segs=()
-
-[ -n "$cwd" ] && segs+=("${B}$(basename "$cwd")${R0}")
-
-if [ -n "$cwd" ] && [ -d "$cwd" ]; then
-  branch=$(GIT_OPTIONAL_LOCKS=0 git -C "$cwd" symbolic-ref --short -q HEAD 2>/dev/null \
-    || GIT_OPTIONAL_LOCKS=0 git -C "$cwd" rev-parse --short HEAD 2>/dev/null)
-  [ -n "$branch" ] && segs+=("${M}${branch}${R0}")
+# Project = main repo name, so worktrees show the repo rather than the worktree dir.
+common=$(git --no-optional-locks -C "$cwd_real" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)
+if [ -n "$common" ]; then
+  project=$(basename "$(dirname "$common")")
+else
+  project=$(basename "$cwd_real")
 fi
 
-[ -n "$model" ] && segs+=("$model")
-
-[ -n "$ctx" ] && segs+=("ctx $(printf '%.0f' "$ctx")%")
-
-limits=""
-if [ -n "$h5" ]; then
-  limits="5h $(left "$h5")"
-  if [ -n "$h5r" ]; then
-    t=$(fmt_time "$h5r" "%H:%M")
-    [ -n "$t" ] && limits="$limits (↻$t)"
-  fi
-fi
-if [ -n "$d7" ]; then
-  p="7d $(left "$d7")"
-  if [ -n "$d7r" ]; then
-    t=$(fmt_time "$d7r" "%a %H:%M")
-    [ -n "$t" ] && p="$p (↻$t)"
-  fi
-  if [ -n "$limits" ]; then limits="$limits ${D}·${R0} $p"; else limits="$p"; fi
-fi
-[ -n "$limits" ] && segs+=("$limits")
-
+# ---- Segment assembly helper ------------------------------------------------
 out=""
-for s in "${segs[@]}"; do
-  if [ -z "$out" ]; then out="$s"; else out="$out ${D}|${R0} $s"; fi
-done
-printf '%s\n' "$out"
+sep=$' \033[02m|\033[00m '   # dim " | "
+add() { [ -n "$out" ] && out+="$sep"; out+="$1"; }
+
+# ---- Rate-limit part --------------------------------------------------------
+# One jq call yields: five_rem five_reset week_rem week_reset
+#   *_rem   = 100 - used_percentage, clamped to 0..100, rounded; "-" if unavailable
+#   *_reset = resets_at (epoch seconds); "-" if unavailable
+read -r five_rem five_reset week_rem week_reset <<< "$(
+  echo "$input" | jq -r '
+    def rem: if type == "number"
+             then (100 - .) | (if . < 0 then 0 elif . > 100 then 100 else . end) | round | tostring
+             else "-" end;
+    def rst: if type == "number" then floor | tostring else "-" end;
+    (.rate_limits // {}) as $rl
+    | ($rl.five_hour // {}) as $f
+    | ($rl.seven_day // {}) as $w
+    | [($f.used_percentage | rem), ($f.resets_at | rst),
+       ($w.used_percentage | rem), ($w.resets_at | rst)]
+    | join(" ")' 2>/dev/null
+)"
+
+# fmt_epoch <epoch> <strftime-format>  (GNU date, BSD date fallback)
+fmt_epoch() {
+  date -d "@$1" "+$2" 2>/dev/null || date -r "$1" "+$2" 2>/dev/null
+}
+
+# piece <label> <remaining|-> <resets_at|-> <strftime-format>
+# Prints e.g. "5h 72% (↻14:30)" with the number coloured by how much is left.
+# Prints nothing if the remaining value is missing or not an integer.
+piece() {
+  local label=$1 rem=$2 reset=$3 tfmt=$4 color t out
+  case "$rem" in ''|*[!0-9]*) return 0 ;; esac
+  if   [ "$rem" -gt 50 ]; then color=32   # green  : above 50%
+  elif [ "$rem" -ge 20 ]; then color=33   # yellow : 20-50%
+  else                         color=31   # red    : below 20%
+  fi
+  printf -v out '%s \033[%sm%s%%\033[00m' "$label" "$color" "$rem"
+  case "$reset" in
+    ''|*[!0-9]*) ;;
+    *) t=$(fmt_epoch "$reset" "$tfmt"); [ -n "$t" ] && out="$out (↻$t)" ;;
+  esac
+  printf '%s' "$out"
+}
+
+five=$(piece "5h" "$five_rem" "$five_reset" "%H:%M")
+week=$(piece "7d" "$week_rem" "$week_reset" "%a %H:%M")
+
+usage=""
+[ -n "$five" ] && usage="$five"
+[ -n "$week" ] && usage="${usage:+$usage · }$week"
+
+# ---- Assemble the line ------------------------------------------------------
+[ -n "$project" ] && add $'\033[01;34m'"$project"$'\033[00m'   # bold blue
+[ -n "$branch" ]  && add $'\033[35m'"$branch"$'\033[00m'       # magenta
+[ -n "$model" ]   && add "$model"
+if [[ "$ctx" =~ ^[0-9]+(\.[0-9]+)?$ ]]; then
+  add "$(printf 'ctx %.0f%%' "$ctx" 2>/dev/null)"
+fi
+[ -n "$usage" ]   && add "$usage"
+
+[ -n "$out" ] && printf '%s' "$out"
+
+exit 0
