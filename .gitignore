@@ -46,3 +46,6 @@ lima/*.local.yaml
 
 # Agent usage page: Python bytecode from local runs
 /agent-usage/**/__pycache__/
+
+# Karabiner-Elements automatic backups
+/symlinks/.config/karabiner/automatic_backups/

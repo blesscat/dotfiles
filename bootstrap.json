@@ -18,6 +18,7 @@
     ".config/nvim/": "~/.config",
     ".config/helix/": "~/.config",
     ".config/kitty/": "~/.config",
+    ".config/karabiner/": "~/.config",
     ".config/yazi/": "~/.config",
     ".config/atuin/": "~/.config",
     ".config/gh/config.yml": "~/.config/gh",

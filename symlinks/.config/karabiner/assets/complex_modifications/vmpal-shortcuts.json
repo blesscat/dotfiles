@@ -1,0 +1,63 @@
+{
+  "title": "VMPal Shortcut Passthrough",
+  "rules": [
+    {
+      "description": "Pass Cmd+Space to VMPal, remap to Ctrl+Opt+Cmd+Space elsewhere",
+      "manipulators": [
+        {
+          "type": "basic",
+          "conditions": [
+            {
+              "type": "frontmost_application_unless",
+              "bundle_identifiers": [
+                "^com\\.tableplus\\.VMPal(\\.|$)"
+              ]
+            }
+          ],
+          "from": {
+            "key_code": "spacebar",
+            "modifiers": {
+              "mandatory": ["command"],
+              "optional": ["caps_lock"]
+            }
+          },
+          "to": [
+            {
+              "key_code": "spacebar",
+              "modifiers": ["left_control", "left_option", "left_command"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": "Pass Ctrl+Space to VMPal, remap to Ctrl+Opt+Space elsewhere",
+      "manipulators": [
+        {
+          "type": "basic",
+          "conditions": [
+            {
+              "type": "frontmost_application_unless",
+              "bundle_identifiers": [
+                "^com\\.tableplus\\.VMPal(\\.|$)"
+              ]
+            }
+          ],
+          "from": {
+            "key_code": "spacebar",
+            "modifiers": {
+              "mandatory": ["control"],
+              "optional": ["caps_lock"]
+            }
+          },
+          "to": [
+            {
+              "key_code": "spacebar",
+              "modifiers": ["left_control", "left_option"]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
