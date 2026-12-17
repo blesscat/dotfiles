@@ -215,6 +215,13 @@ cd ~/.cider
    links and signed Terminal Notifier helper. Codex configuration and hooks
    are activated when Codex and Sky Computer Use are available; otherwise that
    part is deferred for a later installer run.
+5. Runs `scripts/karabiner_setup.sh`, which links `~/.config/karabiner` to
+   the cider copy (backing up any existing one), then `scripts/macos_hotkeys.sh`,
+   which moves Spotlight to
+   Ctrl+Opt+Cmd+Space and the screenshot shortcuts to Ctrl+Opt+Shift+Cmd+3/4/5.
+   These are the combinations Karabiner sends outside VMPal, so Cmd+Space and
+   Cmd+Shift+3/4/5 can pass through to the VM. Karabiner still needs a manual
+   DriverKit and Input Monitoring approval, which `macos.sh` prints at the end.
 
 `symlinks.sh` is a separate, opt-in step that applies the generic dotfile
 symlink mappings from `bootstrap.json`. It is intentionally not invoked by
