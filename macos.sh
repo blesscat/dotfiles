@@ -63,3 +63,10 @@ bash "$script_dir/scripts/herdr_setup_keys.sh" --if-initialized
 /usr/bin/printf 'macos bootstrap: running notification installer: %s\n' \
   "$notification_installer"
 "$notification_installer"
+
+# Move VMPal VM window Close shortcuts off Cmd+W so Super+W passes through to guests.
+/usr/bin/defaults write com.tableplus.VMPal.Machine NSUserKeyEquivalents -dict \
+  'Close' '@~^w' \
+  'Close Window' '@~^w' \
+  'Close Tab' '@~^w' \
+  'Close “Omarchy”' '@~^w'
