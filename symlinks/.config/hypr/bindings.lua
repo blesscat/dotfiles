@@ -64,3 +64,31 @@ o.rebind("SUPER + SHIFT + M", "Music", { webapp = "https://music.youtube.com/", 
 -- LINE: the official Chromium extension opened as its own app window (LINE has
 -- no Linux client). Pressing it again focuses the open window.
 o.bind("SUPER + SHIFT + L", "LINE", "omarchy-launch-or-focus chrome-ophjlpahpchlmihnnnihgmmeilfjmjjc__index.html-Default 'omarchy-launch-webapp chrome-extension://ophjlpahpchlmihnnnihgmmeilfjmjjc/index.html'")
+
+-- Extend Omarchy's CTRL+SPACE direct-input hook (was: terminal tag only) to
+-- also cover Herdr, so the next prefix key (e.g. `[` for copy mode) reaches
+-- Herdr instead of being intercepted by Fcitx5/Rime.
+local function active_window_uses_ctrl_space_prefix()
+  local window = hl.get_active_window()
+  if not window then
+    return false
+  end
+
+  if (window.class or ""):lower() == "herdr-app" then
+    return true
+  end
+
+  for _, tag in ipairs(window.tags or {}) do
+    if tag:gsub("%*$", "") == "terminal" then
+      return true
+    end
+  end
+
+  return false
+end
+
+o.rebind("CTRL + SPACE", "Direct input for the terminal prefix", function()
+  if active_window_uses_ctrl_space_prefix() then
+    o.shell_succeeds("timeout 0.3 fcitx5-remote --check -c")
+  end
+end, { non_consuming = true })
