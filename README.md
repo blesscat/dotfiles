@@ -272,11 +272,28 @@ safe to rerun:
    `~/.config/omarchy/themed/fcitx5-theme.conf.tpl` overrides Omarchy's
    template with tighter candidate rows, and `omarchy-theme-refresh` applies
    it.
-7. Only in a UTM VM (QEMU with UTM's SPICE channel,
-   `/dev/virtio-ports/com.redhat.spice.0`), runs `omarchy-utm.sh`, which
-   holds the UTM-only setup. It passes `--skip-packages` through. The script
-   can also be run on its own with `./omarchy-utm.sh`; it exits with an error
-   outside UTM. It:
+7. Detects the VM hypervisor and runs its VM-only script (passing
+   `--skip-packages` through):
+   - In a **VMPal** VM (detected via the `vmpal` VirtioFS share tag, installed
+     VMPal Tools, or the `VMP VMPal` display), runs `omarchy-vmpal.sh` (also
+     runnable on its own with `./omarchy-vmpal.sh [--skip-packages] [--scale <n>]`):
+     - Installs Hyprland session dependencies (`python-gobject`, `gtk4`,
+       `wl-clipboard`, `spice-vdagent`) if missing.
+     - Mounts `/media/VMPal` (`virtiofs` tag `vmpal`) and runs
+       `"/media/VMPal/VMPal Tools/install.sh"` when VMPal Tools are not yet
+       installed.
+     - Backs up any saved `~/.local/state/omarchy/monitors/settings` override
+       and adds a marked `hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 2 })`
+       block to `~/.config/hypr/monitors.lua`, so VMPal Tools'
+       `keep_hyprland_display` follows VMPal's window size and aspect ratio
+       instead of staying stuck on `4096x2160`.
+     - Ensures `spice-vdagent`, `vmpal-tools.service`, and
+       `vmpal-tools.py --session` are active for clipboard sync and dynamic
+       display resizing.
+   - Otherwise, in a **UTM** VM (QEMU with UTM's SPICE channel,
+     `/dev/virtio-ports/com.redhat.spice.0`), runs `omarchy-utm.sh`, which
+     holds the UTM-only setup. It can also be run on its own with
+     `./omarchy-utm.sh`; it exits with an error outside UTM. It:
    - Writes a `~/.local/share/applications/localsend.desktop` override that
      starts LocalSend with `LIBGL_ALWAYS_SOFTWARE=1`. LocalSend is a
      Flutter/GTK3 app; on virgl it cannot create an OpenGL context and shows

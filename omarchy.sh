@@ -14,8 +14,9 @@
 #    through scripts/agent_usage_keys.sh.
 # 7. Sets up Rime (Bopomofo + Rime Ice Pinyin) through scripts/rime_setup.sh
 #    and makes it the active Fcitx5 input method.
-# 8. In a UTM VM (QEMU with a SPICE channel), runs omarchy-utm.sh for the
-#    VM-only fixes and Mac<->VM clipboard sharing.
+# 8. In a VMPal VM, runs omarchy-vmpal.sh (VMPal Tools, clipboard, display
+#    scaling). Otherwise, in a UTM VM (QEMU with a SPICE channel), runs
+#    omarchy-utm.sh for the VM-only fixes and Mac<->VM clipboard sharing.
 #
 # Usage: ./omarchy.sh [--skip-packages]
 
@@ -89,7 +90,7 @@ for arg in "$@"; do
   case "$arg" in
     --skip-packages) skip_packages=1 ;;
     -h | --help)
-      sed -n '2,19p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+      sed -n '2,20p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
       exit 0
       ;;
     *) die "unknown option: $arg" ;;
@@ -461,13 +462,32 @@ setup_rime() {
   configure_fcitx5
 }
 
-# In a UTM VM (QEMU with UTM's SPICE agent channel), also run omarchy-utm.sh.
-run_utm_setup() {
-  [[ "$(systemd-detect-virt 2>/dev/null)" == qemu && -e /dev/virtio-ports/com.redhat.spice.0 ]] || return 0
-  log 'UTM VM detected; running omarchy-utm.sh'
+is_vmpal_vm() {
+  local tag_file tag
+  for tag_file in /sys/bus/virtio/drivers/virtiofs/*/tag; do
+    [[ -r "$tag_file" ]] || continue
+    tag="$(tr -d '\0\r\n' < "$tag_file" 2>/dev/null || true)"
+    [[ "$tag" == vmpal ]] && return 0
+  done
+  [[ -f /usr/lib/vmpal-tools/vmpal-tools.py || -f '/media/VMPal/VMPal Tools/install.sh' ]] && return 0
+  if command -v hyprctl >/dev/null 2>&1; then
+    hyprctl monitors 2>/dev/null | grep -Fq 'VMP VMPal' && return 0
+  fi
+  return 1
+}
+
+# In a VMPal VM, run omarchy-vmpal.sh; otherwise in a UTM VM (QEMU with UTM's
+# SPICE agent channel), run omarchy-utm.sh.
+run_vm_setup() {
   local -a args=()
   (( skip_packages )) && args+=(--skip-packages)
-  bash "$script_dir/omarchy-utm.sh" "${args[@]}"
+  if is_vmpal_vm; then
+    log 'VMPal VM detected; running omarchy-vmpal.sh'
+    bash "$script_dir/omarchy-vmpal.sh" "${args[@]}"
+  elif [[ "$(systemd-detect-virt 2>/dev/null)" == qemu && -e /dev/virtio-ports/com.redhat.spice.0 ]]; then
+    log 'UTM VM detected; running omarchy-utm.sh'
+    bash "$script_dir/omarchy-utm.sh" "${args[@]}"
+  fi
 }
 
 install_packages
@@ -481,7 +501,7 @@ install_hc_tui
 configure_zen
 apply_agent_usage_keys
 setup_rime
-run_utm_setup
+run_vm_setup
 
 log 'Done.'
 cat <<'EOF'
