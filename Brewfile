@@ -25,7 +25,7 @@ brew "lima"
 brew "docker"
 brew "docker-compose"
 
-cask "daisydisk"
 cask "scroll-reverser"
 cask "ghostty"
 cask "karabiner-elements"
+cask "squirrel-app"

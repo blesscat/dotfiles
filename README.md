@@ -209,7 +209,7 @@ cd ~/.cider
 1. Installs or discovers Homebrew.
 2. Applies Homebrew's `shellenv` when necessary.
 3. Runs `brew bundle install --file=./Brewfile --no-upgrade`, installing the
-   declared formulas and the DaisyDisk, Scroll Reverser, Warp, and Ghostty
+   declared formulas and the Scroll Reverser, Ghostty, Karabiner-Elements, and Squirrel
    casks.
 4. Runs `codex-notify/install.zsh`, which installs the notification runtime
    links and signed Terminal Notifier helper. Codex configuration and hooks

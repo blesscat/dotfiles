@@ -33,7 +33,6 @@ trap '/bin/rm -rf "$tmp_dir"' EXIT HUP INT TERM
   git \
   lazygit \
   wget \
-  neovim \
   helix \
   mosh \
   unzip \
@@ -44,13 +43,16 @@ trap '/bin/rm -rf "$tmp_dir"' EXIT HUP INT TERM
   pnpm \
   jq \
   terminal-notifier \
+  lima \
+  docker \
+  docker-compose \
   | /usr/bin/sort > "$tmp_dir/expected-formulas"
 
 /usr/bin/printf '%s\n' \
-  daisydisk \
   scroll-reverser \
-  warp \
   ghostty \
+  karabiner-elements \
+  squirrel-app \
   | /usr/bin/sort > "$tmp_dir/expected-casks"
 
 /usr/bin/env HOMEBREW_NO_AUTO_UPDATE=1 \

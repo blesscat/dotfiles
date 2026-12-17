@@ -8,7 +8,7 @@ Generated app bundles and mutable Codex state stay outside Git.
 
 The repository-root `Brewfile` is the only macOS Homebrew dependency manifest.
 It includes `jq` and `terminal-notifier`. Running `macos.sh` also installs the
-four approved casks: DaisyDisk, Scroll Reverser, Warp, and Ghostty.
+four approved casks: Scroll Reverser, Ghostty, Karabiner-Elements, and Squirrel.
 
 `bootstrap.json` continues to own the generic dotfile `symlinks` metadata used
 by the existing workflow. `macos.sh` does not run the generic symlink runner.
