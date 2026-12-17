@@ -48,6 +48,8 @@ export function sampleReport(sample, now) {
   const windows = []
   const unlimited = []
   for (const limit of sample.limits ?? []) {
+    // Local: Gemini's third-party ("3P") quotas are dropped everywhere, bar and panel.
+    if (typeof limit.label === 'string' && limit.label.startsWith('3P')) continue
     if (limit.unlimited) {
       unlimited.push(limit.label)
       continue
@@ -75,7 +77,7 @@ export function sampleReport(sample, now) {
 }
 
 export const EXTRA_PROVIDERS = [
-  { id: 'zcode', name: 'ZCode', icon: 'my-icons/zcode.png', extra: true },
+  // Local: ZCode removed from the bar, panel and quota fetch.
   { id: 'minimax', name: 'MiniMax', icon: 'mods/usage-limits/icons/minimax.svg', extra: true },
   { id: 'gemini', name: 'Gemini', icon: 'mods/usage-limits/icons/gemini.svg', extra: true },
 ]

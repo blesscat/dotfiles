@@ -15,13 +15,6 @@ export const RESET_INFO = [
     link: '開啟官方重置頁',
   },
   {
-    id: 'zcode',
-    name: 'ZCode',
-    detail: '分別使用 5h 或 wk 重置券；依官方規則使用最早取得的券。',
-    url: 'https://zcode.z.ai/en/docs/usage-stats#quota-reset-cards',
-    link: '官方重置說明',
-  },
-  {
     id: 'minimax',
     name: 'MiniMax',
     detail: '目前官方提供等待週期恢復、Credits 或升級，未確認可直接重置。',
