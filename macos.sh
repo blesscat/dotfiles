@@ -70,3 +70,16 @@ bash "$script_dir/scripts/herdr_setup_keys.sh" --if-initialized
   'Close Window' '@~^w' \
   'Close Tab' '@~^w' \
   'Close “Omarchy”' '@~^w'
+
+/usr/bin/printf '\nmacos bootstrap: manual steps for Karabiner + VMPal shortcut passthrough:\n'
+cat <<'EOF'
+  1. Karabiner-Elements: open once and allow DriverKit + Input Monitoring in System Settings.
+  2. Spotlight (System Settings > Keyboard > Keyboard Shortcuts > Spotlight):
+     - Show Spotlight search: Ctrl+Option+Cmd+Space
+  3. Screenshots (System Settings > Keyboard > Keyboard Shortcuts > Screenshots):
+     - Save picture of screen as a file:          Ctrl+Option+Shift+Cmd+3
+     - Save picture of selected area as a file:   Ctrl+Option+Shift+Cmd+4
+     - Screenshot and recording options:          Ctrl+Option+Shift+Cmd+5
+  4. Skydive (Settings > Open Skydive):
+     - Open Skydive: Ctrl+Option+Space
+EOF

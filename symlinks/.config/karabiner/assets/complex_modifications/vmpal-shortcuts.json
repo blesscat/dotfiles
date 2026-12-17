@@ -58,6 +58,83 @@
           ]
         }
       ]
+    },
+    {
+      "description": "Pass Cmd+Shift+3/4/5 to VMPal, remap to Ctrl+Opt+Shift+Cmd+3/4/5 elsewhere",
+      "manipulators": [
+        {
+          "type": "basic",
+          "conditions": [
+            {
+              "type": "frontmost_application_unless",
+              "bundle_identifiers": [
+                "^com\\.tableplus\\.VMPal(\\.|$)"
+              ]
+            }
+          ],
+          "from": {
+            "key_code": "3",
+            "modifiers": {
+              "mandatory": ["command", "shift"],
+              "optional": ["caps_lock"]
+            }
+          },
+          "to": [
+            {
+              "key_code": "3",
+              "modifiers": ["left_control", "left_option", "left_shift", "left_command"]
+            }
+          ]
+        },
+        {
+          "type": "basic",
+          "conditions": [
+            {
+              "type": "frontmost_application_unless",
+              "bundle_identifiers": [
+                "^com\\.tableplus\\.VMPal(\\.|$)"
+              ]
+            }
+          ],
+          "from": {
+            "key_code": "4",
+            "modifiers": {
+              "mandatory": ["command", "shift"],
+              "optional": ["caps_lock"]
+            }
+          },
+          "to": [
+            {
+              "key_code": "4",
+              "modifiers": ["left_control", "left_option", "left_shift", "left_command"]
+            }
+          ]
+        },
+        {
+          "type": "basic",
+          "conditions": [
+            {
+              "type": "frontmost_application_unless",
+              "bundle_identifiers": [
+                "^com\\.tableplus\\.VMPal(\\.|$)"
+              ]
+            }
+          ],
+          "from": {
+            "key_code": "5",
+            "modifiers": {
+              "mandatory": ["command", "shift"],
+              "optional": ["caps_lock"]
+            }
+          },
+          "to": [
+            {
+              "key_code": "5",
+              "modifiers": ["left_control", "left_option", "left_shift", "left_command"]
+            }
+          ]
+        }
+      ]
     }
   ]
 }
