@@ -74,7 +74,7 @@ bash "$script_dir/scripts/herdr_setup_keys.sh" --if-initialized
 bash "$script_dir/scripts/karabiner_setup.sh"
 bash "$script_dir/scripts/macos_hotkeys.sh"
 
-/usr/bin/printf '\nmacos bootstrap: manual steps for Karabiner + VMPal shortcut passthrough\n(Spotlight and screenshot shortcuts are already set by scripts/macos_hotkeys.sh):\n'
+/usr/bin/printf '\nmacos bootstrap: manual steps for Karabiner + VMPal shortcut passthrough\n(Spotlight, screenshot and window-cycling shortcuts are already set by scripts/macos_hotkeys.sh):\n'
 cat <<'EOF'
   1. Karabiner-Elements: open once and allow DriverKit + Input Monitoring in System Settings.
   2. Skydive (Settings > Open Skydive):
