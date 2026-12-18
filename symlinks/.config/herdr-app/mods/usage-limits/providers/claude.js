@@ -56,3 +56,21 @@ export default {
   parse,
 };
 
+// Local: one card per Omarchy Claude account. "claude" stays the personal
+// account's id so its saved state and prefs carry over.
+export const claudeMain = {
+  id: "claude-main",
+  name: "Claude Main",
+  icon: "icons/claude.svg",
+  helper: "helpers/claude-main.sh",
+  parse,
+};
+
+export const claudePersonal = {
+  id: "claude",
+  name: "Claude personal",
+  icon: "icons/claude.svg",
+  helper: "helpers/claude-personal.sh",
+  parse,
+};
+

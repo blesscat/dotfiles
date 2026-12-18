@@ -18,18 +18,16 @@ import {
   openOverlay,
   closeOverlay,
 } from 'herdr'
-import { PROVIDERS as BUILT_IN_PROVIDERS } from './providers/index.js'
+import codexProvider from './providers/codex.js'
+import { claudeMain, claudePersonal } from './providers/claude.js'
+import agyProvider from './providers/agy.js'
 import { EXTRA_PROVIDERS } from './providers/extra.js'
 import { ExtraSource } from './lib/extra-source.js'
 import { ResetPanel } from './lib/reset-panel.js'
 import { nearestQuotaReset } from './lib/reset.js'
 import { timeLeft } from './lib/format.js'
-const PROVIDERS = [
-  BUILT_IN_PROVIDERS[1],
-  BUILT_IN_PROVIDERS[0],
-  ...EXTRA_PROVIDERS,
-  ...BUILT_IN_PROVIDERS.slice(2),
-]
+// Local: only this machine's Codex, both Omarchy Claude accounts, and agy.
+const PROVIDERS = [codexProvider, claudeMain, claudePersonal, agyProvider]
 import {
   barModel,
   cardModel,

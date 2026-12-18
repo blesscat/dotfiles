@@ -262,7 +262,7 @@ export class ResetPanel {
           true,
           (cx) => {
             cx.spawn(async () => {
-              await exec('open', [info.url]).catch(() => null)
+              await exec('xdg-open', [info.url]).catch(() => exec('open', [info.url])).catch(() => null)
             })
           },
           t,
