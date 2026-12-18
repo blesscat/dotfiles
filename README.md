@@ -403,6 +403,8 @@ previous file when it changes, and installs Copy Mode if needed. Use
 If macOS switches input languages on `Ctrl+Space`, change that shortcut under
 **System Settings → Keyboard → Keyboard Shortcuts → Input Sources**.
 
+On Omarchy, expand the sidebar in `main-usage-limits` and use ↑ or ↓ beside a machine to move it. Herdr saves the order locally. Alt+Up and Alt+Down cycle through visible spaces in sidebar order. After first launch or a Herdr upgrade, rebuild the custom sidebar with `python3 ~/.cider/scripts/herdr_machine_order.py`.
+
 Herdr writes `gpui-kit.d.ts` and `jsconfig.json` into each mod folder. They are
 ignored here.
 

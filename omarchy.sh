@@ -579,6 +579,7 @@ configure_herdr_font() {
 }
 
 install_packages
+python3 "$script_dir/scripts/herdr_machine_order.py"
 link_dotfiles
 install_misans_tc
 bash "$script_dir/scripts/herdr_setup_keys.sh" --if-initialized

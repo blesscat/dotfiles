@@ -35,6 +35,7 @@
     "ctrl-space x": "pane.close",
     "ctrl-space z": "pane.zoom",
     "ctrl-space c": "tab.new",
+    "alt-w": "tab.close",
     "ctrl-space k": "tab.close",
     "ctrl-space r": "tab.rename",
     "ctrl-space p": "tab.prev",
@@ -81,6 +82,10 @@
     "ctrl-alt-right": "pane.go:right",
     "ctrl-alt-shift-right": "pane.resize:right",
     "ctrl-space ctrl-right": "pane.resize:right"
+  },
+  "layout:main-usage-limits": {
+    "alt-up": "cider-spaces.prev",
+    "alt-down": "cider-spaces.next"
   },
   "terminal": {
     "ctrl-space [": "mod.open:copy-mode",

@@ -65,6 +65,9 @@ o.rebind("SUPER + SHIFT + M", "Music", { webapp = "https://music.youtube.com/", 
 -- no Linux client). Pressing it again focuses the open window.
 o.bind("SUPER + SHIFT + L", "LINE", "omarchy-launch-or-focus chrome-ophjlpahpchlmihnnnihgmmeilfjmjjc__index.html-Default 'omarchy-launch-webapp chrome-extension://ophjlpahpchlmihnnnihgmmeilfjmjjc/index.html'")
 
+-- Use terminal shortcuts for universal copy and paste in Herdr.
+o.window("(?i:herdr-app)", { tag = "+terminal" })
+
 -- Extend Omarchy's CTRL+SPACE direct-input hook (was: terminal tag only) to
 -- also cover Herdr, so the next prefix key (e.g. `[` for copy mode) reaches
 -- Herdr instead of being intercepted by Fcitx5/Rime.

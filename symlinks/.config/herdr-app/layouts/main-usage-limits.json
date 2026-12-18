@@ -33,7 +33,7 @@
                   "id": "spaces",
                   "type": "block",
                   "content": {
-                    "mod": "spaces"
+                    "mod": "cider-spaces"
                   },
                   "size": {
                     "weight": 0.5608232021331787
