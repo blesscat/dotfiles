@@ -71,16 +71,19 @@ bash "$script_dir/scripts/herdr_setup_keys.sh" --if-initialized
   'Close Tab' '@~^w' \
   'Close “Omarchy”' '@~^w'
 
-# Move b650 TailRemote Web App Close shortcuts off Cmd+W so Super+W passes through.
-if [[ -f "$HOME/Applications/b650.app/Contents/Info.plist" ]]; then
-  b650_bundle_id="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$HOME/Applications/b650.app/Contents/Info.plist" 2>/dev/null || true)"
-  if [[ -n "$b650_bundle_id" ]]; then
-    /usr/bin/defaults write "$b650_bundle_id" NSUserKeyEquivalents -dict \
-      'Close' '@~^w' \
-      'Close Window' '@~^w' \
-      'Close Tab' '@~^w'
+# Move TailRemote Safari Web App Close shortcuts off Cmd+W so Cmd/Super+W passes through.
+for webapp_name in b650 innova-m5; do
+  webapp_plist="$HOME/Applications/$webapp_name.app/Contents/Info.plist"
+  if [[ -f "$webapp_plist" ]]; then
+    webapp_bundle_id="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$webapp_plist" 2>/dev/null || true)"
+    if [[ -n "$webapp_bundle_id" ]]; then
+      /usr/bin/defaults write "$webapp_bundle_id" NSUserKeyEquivalents -dict \
+        'Close' '@~^w' \
+        'Close Window' '@~^w' \
+        'Close Tab' '@~^w'
+    fi
   fi
-fi
+done
 
 bash "$script_dir/scripts/karabiner_setup.sh"
 bash "$script_dir/scripts/macos_hotkeys.sh"

@@ -9,6 +9,7 @@ set -euo pipefail
 # Modifier masks for com.apple.symbolichotkeys.
 readonly CTRL_OPT_CMD=1835008            # Ctrl+Opt+Cmd
 readonly CTRL_OPT_SHIFT_CMD=1966080      # Ctrl+Opt+Shift+Cmd
+readonly CTRL_OPT_CMD_ARROW=10223616     # Ctrl+Opt+Cmd + secondary-fn bit (arrow keys)
 
 set_hotkey() { # id ascii-code key-code modifier-mask
   /usr/bin/defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add "$1" \
@@ -20,6 +21,10 @@ set_hotkey 28 51 20 "$CTRL_OPT_SHIFT_CMD"     # Save screen as file: Ctrl+Opt+Sh
 set_hotkey 30 52 21 "$CTRL_OPT_SHIFT_CMD"     # Save selection as file: Ctrl+Opt+Shift+Cmd+4
 set_hotkey 184 53 23 "$CTRL_OPT_SHIFT_CMD"    # Screenshot and recording options: Ctrl+Opt+Shift+Cmd+5
 set_hotkey 27 96 50 "$CTRL_OPT_CMD"           # Move focus to next window: Ctrl+Opt+Cmd+` (Shift reverses)
+set_hotkey 32 65535 126 "$CTRL_OPT_CMD_ARROW" # Mission Control: Ctrl+Opt+Cmd+Up
+set_hotkey 33 65535 125 "$CTRL_OPT_CMD_ARROW" # Application windows: Ctrl+Opt+Cmd+Down
+set_hotkey 79 65535 123 "$CTRL_OPT_CMD_ARROW" # Move left a space: Ctrl+Opt+Cmd+Left
+set_hotkey 81 65535 124 "$CTRL_OPT_CMD_ARROW" # Move right a space: Ctrl+Opt+Cmd+Right
 
 /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u >/dev/null 2>&1 || true
-printf 'macos hotkeys: Spotlight, screenshot and window-cycling shortcuts set for Karabiner passthrough.\n'
+printf 'macos hotkeys: Spotlight, screenshot, window-cycling and Mission Control/Spaces shortcuts set for Karabiner passthrough.\n'
