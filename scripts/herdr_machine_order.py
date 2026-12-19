@@ -89,3 +89,28 @@ for name, data in [("mod.json", (source / "mod.json").read_text()), ("main.js", 
     with tempfile.NamedTemporaryFile(mode="w", dir=target, delete=False) as f:
         f.write(data)
     os.replace(f.name, target / name)
+
+# The same layout uses proportional type for titles containing Han text.
+tabs = mods / "tabs"
+tab_js = (tabs / "main.js").read_text()
+anchor = ".truncate().child(c.zoomed"
+if tab_js.count(anchor) != 1:
+    raise SystemExit("Herdr Tabs changed. Review the title font patch.")
+tab_js = tab_js.replace(anchor, r""".truncate()
+          .when(/\p{Script=Han}/u.test(name), el => el.font_family("MiSans TC"))
+          .child(c.zoomed""")
+tab_target = mods / "cider-tabs"
+tab_target.mkdir(exist_ok=True)
+(tab_target / "mod.json").write_text((tabs / "mod.json").read_text())
+(tab_target / "main.js").write_text(tab_js)
+
+# Style each Agents label separately so adjacent Latin text keeps the UI font.
+agents = mods / "agents"
+js = (agents / "main.js").read_text()
+replace_once('openOverlay({ mod: "agents",', 'openOverlay({ mod: "cider-agents",')
+for label in ("name", r"`\u00b7 ${more}`", "machine", "k.name || k.template || k.program?.name || k.address"):
+    replace_once(f".child({label})", rf'.when(/\p{{Script=Han}}/u.test({label}), el => el.font_family("MiSans TC")).child({label})')
+agent_target = mods / "cider-agents"
+agent_target.mkdir(exist_ok=True)
+(agent_target / "mod.json").write_text((agents / "mod.json").read_text())
+(agent_target / "main.js").write_text(js)

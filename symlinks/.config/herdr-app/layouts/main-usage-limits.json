@@ -44,7 +44,7 @@
                   "id": "agents",
                   "type": "block",
                   "content": {
-                    "mod": "agents"
+                    "mod": "cider-agents"
                   },
                   "size": {
                     "weight": 1.4391767978668213
@@ -83,7 +83,7 @@
               "id": "tabs",
               "type": "block",
               "content": {
-                "mod": "tabs"
+                "mod": "cider-tabs"
               },
               "size": {
                 "px": 42
