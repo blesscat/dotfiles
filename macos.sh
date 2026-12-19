@@ -71,6 +71,17 @@ bash "$script_dir/scripts/herdr_setup_keys.sh" --if-initialized
   'Close Tab' '@~^w' \
   'Close “Omarchy”' '@~^w'
 
+# Move b650 TailRemote Web App Close shortcuts off Cmd+W so Super+W passes through.
+if [[ -f "$HOME/Applications/b650.app/Contents/Info.plist" ]]; then
+  b650_bundle_id="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$HOME/Applications/b650.app/Contents/Info.plist" 2>/dev/null || true)"
+  if [[ -n "$b650_bundle_id" ]]; then
+    /usr/bin/defaults write "$b650_bundle_id" NSUserKeyEquivalents -dict \
+      'Close' '@~^w' \
+      'Close Window' '@~^w' \
+      'Close Tab' '@~^w'
+  fi
+fi
+
 bash "$script_dir/scripts/karabiner_setup.sh"
 bash "$script_dir/scripts/macos_hotkeys.sh"
 

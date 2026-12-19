@@ -2,7 +2,7 @@
   "title": "VMPal Shortcut Passthrough",
   "rules": [
     {
-      "description": "Pass Cmd+Space to VMPal, remap to Ctrl+Opt+Cmd+Space elsewhere",
+      "description": "Pass Cmd+Space to VMPal/b650, remap to Ctrl+Opt+Cmd+Space elsewhere",
       "manipulators": [
         {
           "type": "basic",
@@ -10,7 +10,8 @@
             {
               "type": "frontmost_application_unless",
               "bundle_identifiers": [
-                "^com\\.tableplus\\.VMPal(\\.|$)"
+                "^com\\.tableplus\\.VMPal(\\.|$)",
+                "^com\\.apple\\.Safari\\.WebApp\\.450A159B-30A0-4219-A4E3-F10886858109$"
               ]
             }
           ],
@@ -31,7 +32,7 @@
       ]
     },
     {
-      "description": "Pass Ctrl+Space to VMPal, remap to Ctrl+Opt+Space elsewhere",
+      "description": "Pass Ctrl+Space to VMPal/b650, remap to Ctrl+Opt+Space elsewhere",
       "manipulators": [
         {
           "type": "basic",
@@ -39,7 +40,8 @@
             {
               "type": "frontmost_application_unless",
               "bundle_identifiers": [
-                "^com\\.tableplus\\.VMPal(\\.|$)"
+                "^com\\.tableplus\\.VMPal(\\.|$)",
+                "^com\\.apple\\.Safari\\.WebApp\\.450A159B-30A0-4219-A4E3-F10886858109$"
               ]
             }
           ],
@@ -60,7 +62,7 @@
       ]
     },
     {
-      "description": "Pass Cmd+Shift+3/4/5 to VMPal, remap to Ctrl+Opt+Shift+Cmd+3/4/5 elsewhere",
+      "description": "Pass Cmd+Shift+3/4/5 to VMPal/b650, remap to Ctrl+Opt+Shift+Cmd+3/4/5 elsewhere",
       "manipulators": [
         {
           "type": "basic",
@@ -68,7 +70,8 @@
             {
               "type": "frontmost_application_unless",
               "bundle_identifiers": [
-                "^com\\.tableplus\\.VMPal(\\.|$)"
+                "^com\\.tableplus\\.VMPal(\\.|$)",
+                "^com\\.apple\\.Safari\\.WebApp\\.450A159B-30A0-4219-A4E3-F10886858109$"
               ]
             }
           ],
@@ -92,7 +95,8 @@
             {
               "type": "frontmost_application_unless",
               "bundle_identifiers": [
-                "^com\\.tableplus\\.VMPal(\\.|$)"
+                "^com\\.tableplus\\.VMPal(\\.|$)",
+                "^com\\.apple\\.Safari\\.WebApp\\.450A159B-30A0-4219-A4E3-F10886858109$"
               ]
             }
           ],
@@ -116,7 +120,8 @@
             {
               "type": "frontmost_application_unless",
               "bundle_identifiers": [
-                "^com\\.tableplus\\.VMPal(\\.|$)"
+                "^com\\.tableplus\\.VMPal(\\.|$)",
+                "^com\\.apple\\.Safari\\.WebApp\\.450A159B-30A0-4219-A4E3-F10886858109$"
               ]
             }
           ],
@@ -130,6 +135,66 @@
           "to": [
             {
               "key_code": "5",
+              "modifiers": ["left_control", "left_option", "left_shift", "left_command"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": "Pass Cmd+` to VMPal/b650, remap to Ctrl+Opt+Cmd+` elsewhere",
+      "manipulators": [
+        {
+          "type": "basic",
+          "conditions": [
+            {
+              "type": "frontmost_application_unless",
+              "bundle_identifiers": [
+                "^com\\.tableplus\\.VMPal(\\.|$)",
+                "^com\\.apple\\.Safari\\.WebApp\\.450A159B-30A0-4219-A4E3-F10886858109$"
+              ]
+            }
+          ],
+          "from": {
+            "key_code": "grave_accent_and_tilde",
+            "modifiers": {
+              "mandatory": ["command"],
+              "optional": ["shift", "caps_lock"]
+            }
+          },
+          "to": [
+            {
+              "key_code": "grave_accent_and_tilde",
+              "modifiers": ["left_control", "left_option", "left_command"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": "Remap Cmd+Esc in VMPal/b650 to Ctrl+Opt+Shift+Cmd+E (avoid fullscreen exit)",
+      "manipulators": [
+        {
+          "type": "basic",
+          "conditions": [
+            {
+              "type": "frontmost_application_if",
+              "bundle_identifiers": [
+                "^com\\.tableplus\\.VMPal(\\.|$)",
+                "^com\\.apple\\.Safari\\.WebApp\\.450A159B-30A0-4219-A4E3-F10886858109$"
+              ]
+            }
+          ],
+          "from": {
+            "key_code": "escape",
+            "modifiers": {
+              "mandatory": ["command"],
+              "optional": ["caps_lock"]
+            }
+          },
+          "to": [
+            {
+              "key_code": "e",
               "modifiers": ["left_control", "left_option", "left_shift", "left_command"]
             }
           ]

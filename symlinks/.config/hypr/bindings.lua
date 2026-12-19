@@ -95,3 +95,7 @@ o.rebind("CTRL + SPACE", "Direct input for the terminal prefix", function()
     o.shell_succeeds("timeout 0.3 fcitx5-remote --check -c")
   end
 end, { non_consuming = true })
+
+-- Remapped from Cmd+Esc by Karabiner in VMPal / b650 TailRemote so macOS
+-- fullscreen never intercepts Escape while opening Omarchy's System menu.
+o.bind("SUPER + CTRL + ALT + SHIFT + E", "System menu (Mac Cmd+Esc)", { menu = "system" })
