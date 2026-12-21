@@ -272,7 +272,11 @@ safe to rerun:
    `Ctrl+Alt+Right/Left` to `Alt+Shift+Right/Left`. In a UTM VM,
    `Ctrl+Option` releases input capture, so the old keys never reached Zen.
    Other custom shortcuts are kept. Zen must be closed, because it rewrites
-   the file from memory; the step is skipped with a warning while Zen runs.
+   the file from memory. If Zen is open when the script starts, it asks you
+   to close Zen and waits (type `s` to skip). A skipped Zen step is listed
+   again under "Still to do" at the end of the run, as is Herdr Desktop when
+   it is not installed or has never been opened (its keys and sidebar need
+   the files it creates on first launch).
 6. Runs `scripts/rime_setup.sh`, then makes Fcitx5 use `keyboard-us` + Rime.
    Left Shift is removed from Fcitx5's switch keys so Rime receives it. The
    candidate list is vertical, in `Sans 14` (menus `Sans 13`), set in

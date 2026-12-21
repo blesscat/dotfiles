@@ -9,7 +9,9 @@
 # 4. Installs the Tridactyl native messenger so Zen's Tridactyl loads the
 #    linked tridactylrc, and hc-tui (herdr-core TUI) into ~/.local/bin.
 # 5. Sets Zen's space-switching shortcuts to Alt+Shift+Left/Right from
-#    zen/customKeys.json (Zen must be closed).
+#    zen/customKeys.json. Zen must be closed: the script waits for it at the
+#    start. Skipped steps (Zen left open, Herdr Desktop not installed or never
+#    opened) are listed again under "Still to do" at the end.
 # 6. Writes the agents panel's Z.ai and MiniMax keys from the GNOME keyring
 #    through scripts/agent_usage_keys.sh.
 # 7. Sets up Rime (Bopomofo + Rime Ice Pinyin) through scripts/rime_setup.sh
@@ -87,6 +89,16 @@ readonly -a system_links=(
 log() { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
 warn() { printf '\033[1;33mwarning:\033[0m %s\n' "$*" >&2; }
 die() { printf '\033[1;31merror:\033[0m %s\n' "$*" >&2; exit 1; }
+
+# Follow-ups printed again after 'Done.', so a skipped step is not lost in the
+# scrollback.
+reminders=()
+remind() {
+  warn "$*"
+  reminders+=("$*")
+}
+
+is_running() { pgrep -u "$UID" -x "$1" >/dev/null; }
 
 skip_packages=0
 for arg in "$@"; do
@@ -415,8 +427,8 @@ configure_zen() {
   local zen_dir profiles_ini path profile target tmp found=0
 
   log 'Setting Zen keyboard shortcuts'
-  if pgrep -u "$UID" -x zen-bin >/dev/null; then
-    warn 'Zen is running; close it and rerun to apply the shortcuts'
+  if is_running zen-bin; then
+    remind 'Zen was running, so its space shortcuts were not set; close Zen and rerun ./omarchy.sh --skip-packages'
     return
   fi
 
@@ -578,6 +590,33 @@ configure_herdr_font() {
   printf '  updated %s\n' "$settings"
 }
 
+# Zen overwrites the shortcuts written while it runs, so wait for it to close
+# before anything is written.
+check_zen_closed() {
+  local answer
+
+  is_running zen-bin || return 0
+  warn 'Zen is running; its space shortcuts can only be set while it is closed.'
+  while [[ -t 0 ]] && is_running zen-bin; do
+    read -r -p 'Close Zen, then press Enter (s to skip the Zen step): ' answer || break
+    [[ "$answer" == [sS] ]] && break
+  done
+}
+
+# The Herdr steps need files Herdr Desktop creates on its first launch
+# (keys.json, layouts/main.json, the Spaces mod); without them they are
+# skipped quietly. Say what is missing.
+check_herdr_ready() {
+  local app_home="$HOME/.config/herdr-app"
+
+  if ! command -v herdr-app >/dev/null 2>&1; then
+    remind 'Herdr Desktop is not installed, so its keys and sidebar were not set; install it (rerun ./omarchy.sh without --skip-packages), open it once, then rerun ./omarchy.sh --skip-packages'
+  elif [[ ! -f "$app_home/keys.json" || ! -f "$app_home/layouts/main.json" || ! -f "$app_home/mods/spaces/main.js" ]]; then
+    remind 'Herdr Desktop has not been opened yet, so its keys and sidebar were not set; open Herdr Desktop once, then rerun ./omarchy.sh --skip-packages'
+  fi
+}
+
+check_zen_closed
 install_packages
 python3 "$script_dir/scripts/herdr_machine_order.py"
 link_dotfiles
@@ -593,6 +632,7 @@ configure_zen
 apply_agent_usage_keys
 setup_rime
 run_vm_setup
+check_herdr_ready
 
 log 'Done.'
 cat <<'EOF'
@@ -600,3 +640,8 @@ Rime: Super+I switches between keyboard-us and Rime.
       Inside Rime, Left Shift toggles Chinese/English (starts in English).
       Ctrl+` (or F4) switches Bopomofo (bopomofo_tw) / Rime Ice Pinyin (rime_ice).
 EOF
+
+if (( ${#reminders[@]} )); then
+  printf '\n\033[1;33mStill to do:\033[0m\n'
+  printf '  - %s\n' "${reminders[@]}"
+fi
