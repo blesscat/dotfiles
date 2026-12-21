@@ -60,8 +60,8 @@ new_tab = "prefix+c"
 rename_tab = "prefix+r"
 close_tab = "prefix+k"
 switch_tab = ["prefix+1..9", "alt+1..9"]
-previous_tab = ["prefix+p", "alt+left"]
-next_tab = ["prefix+n", "alt+right"]
+previous_tab = ["prefix+p", "alt+left", "alt+h"]
+next_tab = ["prefix+n", "alt+right", "alt+l"]
 
 # Like swap-window -t -1/+1 on M-S-Left/Right
 move_tab_previous = "alt+shift+left"
@@ -71,8 +71,8 @@ move_tab_next = "alt+shift+right"
 new_workspace = "prefix+shift+c"
 rename_workspace = "prefix+shift+r"
 close_workspace = "prefix+shift+k"
-previous_workspace = ["prefix+shift+p", "alt+up"]
-next_workspace = ["prefix+shift+n", "alt+down"]
+previous_workspace = ["prefix+shift+p", "alt+up", "alt+k"]
+next_workspace = ["prefix+shift+n", "alt+down", "alt+j"]
 switch_workspace = "ctrl+1..9"
 
 [ui]
