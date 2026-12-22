@@ -11,6 +11,8 @@
     "alt-9": "tab.select:9",
     "alt-left": "tab.prev",
     "alt-right": "tab.next",
+    "alt-h": "tab.prev",
+    "alt-l": "tab.next",
     "ctrl-1": "space.select:1",
     "ctrl-2": "space.select:2",
     "ctrl-3": "space.select:3",
@@ -22,6 +24,8 @@
     "ctrl-9": "space.select:9",
     "alt-down": "space.next",
     "alt-up": "space.prev",
+    "alt-j": "space.next",
+    "alt-k": "space.prev",
     "ctrl-shift-l": "layout.switch",
     "ctrl-space ?": "app.help",
     "ctrl-space w": "mod.open:picker",
@@ -85,7 +89,9 @@
   },
   "layout:main-usage-limits": {
     "alt-up": "cider-spaces.prev",
-    "alt-down": "cider-spaces.next"
+    "alt-down": "cider-spaces.next",
+    "alt-k": "cider-spaces.prev",
+    "alt-j": "cider-spaces.next"
   },
   "terminal": {
     "ctrl-space [": "mod.open:copy-mode",
